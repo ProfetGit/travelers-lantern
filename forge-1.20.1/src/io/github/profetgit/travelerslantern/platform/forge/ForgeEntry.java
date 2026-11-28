@@ -9,6 +9,8 @@ import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
 
@@ -17,6 +19,9 @@ public final class ForgeEntry implements Platform {
     public ForgeEntry() {
         Platform.set(this);
         if (FMLEnvironment.dist == Dist.CLIENT) registerScreen();
+        FMLJavaModLoadingContext.get().getModEventBus().addListener((FMLCommonSetupEvent event) -> {
+            if (ModList.get().isLoaded("curios")) event.enqueueWork(CuriosBelt::install);
+        });
     }
 
     private static void registerScreen() {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — unreleased
+
+- New: Curios support (NeoForge on 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1; Forge and NeoForge on 1.20.1). Wear any lantern in the Curios belt slot: it swings and lights up as before, others see it, the slot's eye toggle hides the model while the light stays, and Curios handles it when you die. Curios is optional.
+- With Curios on the server the B key does nothing (a message says once where the lantern goes). A lantern already on your belt moves into the Curios slot, or back to your inventory if the slot is taken.
+- Without Curios, on other loaders and on servers without the mod, nothing changes.
+- On a server with Curios, update the server and its players together: an older client does not see lanterns worn in the Curios slot.
+
 ## 0.2.22 — 2026-11-28
 
 - New settings screen, the one shared by Profet's mods: grouped options with descriptions, search, Quick setup presets (Default, Quiet, Faster), reset per option and in-game bug reports. Open it from Mod Menu (Fabric, Quilt), the mod list (NeoForge, Forge) or the golem button in the game menu.

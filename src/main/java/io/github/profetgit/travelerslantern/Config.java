@@ -38,6 +38,8 @@ public final class Config {
     public boolean clinks = true;
     /** Client: how loud the clinks are, in percent (0 is silent). */
     public int clinkVolume = 100;
+    /** Client: the one-time message about the Curios belt slot (shown when the idle key is pressed) has been shown. */
+    public boolean slotHintShown = false;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Config current;

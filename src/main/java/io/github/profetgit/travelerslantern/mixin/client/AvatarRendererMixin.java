@@ -28,7 +28,7 @@ public abstract class AvatarRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
         at = @At("TAIL"))
     private void travelerslantern$extract(Avatar entity, AvatarRenderState state, float partialTick, CallbackInfo ci) {
-        ItemStack belt = BeltClient.beltOf(entity);
+        ItemStack belt = BeltClient.lookOf(entity);
         ((BeltState) state).travelerslantern$setLantern(belt.isEmpty() ? null : Lanterns.hanging(belt));
     }
 }

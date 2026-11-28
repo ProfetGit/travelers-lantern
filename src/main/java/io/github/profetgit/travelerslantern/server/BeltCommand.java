@@ -3,6 +3,7 @@ package io.github.profetgit.travelerslantern.server;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import io.github.profetgit.travelerslantern.TravelersLantern;
+import io.github.profetgit.travelerslantern.BeltAccessory;
 import io.github.profetgit.travelerslantern.Config;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -11,6 +12,7 @@ import net.minecraft.network.chat.Component;
 /**
  * /travelerslantern hangs a lantern on your belt or takes it off (what the key does; it also works from a client without
  * the mod). /travelerslantern light [true|false] (operators) turns the light shown to players without the mod on or off.
+ * /travelerslantern slot exists only where the lantern goes in an accessory slot.
  * /travelerslantern client smooth|blocks is sent by the mod's client: whether it draws the lanterns' light itself.
  */
 public final class BeltCommand {
@@ -18,6 +20,13 @@ public final class BeltCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        if (BeltAccessory.get() != null) {
+            d.register(Commands.literal(TravelersLantern.COMMAND).then(Commands.literal(TravelersLantern.SLOT_COMMAND).executes(ctx -> {
+                ctx.getSource().sendSuccess(() -> Component.translatableWithFallback(TravelersLantern.MOD_ID + ".slot_hint",
+                    "Wear your lantern in the Curios belt slot"), false);
+                return 1;
+            })));
+        }
         d.register(Commands.literal(TravelersLantern.COMMAND)
             .executes(ctx -> Belt.toggle(ctx.getSource().getPlayerOrException()))
             .then(Commands.literal("light").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

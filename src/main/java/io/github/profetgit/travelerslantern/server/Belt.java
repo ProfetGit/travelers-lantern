@@ -1,6 +1,7 @@
 package io.github.profetgit.travelerslantern.server;
 
 import com.mojang.datafixers.util.Pair;
+import io.github.profetgit.travelerslantern.BeltAccessory;
 import io.github.profetgit.travelerslantern.BeltSlot;
 import io.github.profetgit.travelerslantern.Lanterns;
 import java.util.HashMap;
@@ -26,6 +27,8 @@ import net.minecraft.world.item.ItemStack;
  * it's saved with the player, and vanilla already sends it to every client that sees the player (a client without the
  * mod ignores it). The player's own client isn't sent its equipment, so that one goes out here. Before 1.20.5 there is no
  * BODY slot: the belt is a field of the player (BeltSlot) and BeltNet sends it to the clients that have the mod.
+ * With Curios (BeltAccessory) a player's lantern is in its belt slot instead; the death drop and the respawn copy below
+ * only ever touch the mod's own slot, so Curios alone drops and keeps what it holds.
  */
 public final class Belt {
     /**
@@ -37,11 +40,19 @@ public final class Belt {
     private record Sent(ServerPlayer player, ServerLevel level, ItemStack stack) {
     }
 
+    /** Per player with an accessory belt slot: whether a lantern was in it, for the hang and take-off sounds. */
+    private static final Map<UUID, Worn> WORN = new HashMap<>();
+
+    private record Worn(ServerPlayer player, net.minecraft.world.level.Level level, boolean on) {
+    }
+
     private Belt() {
     }
 
     /** The lantern on the player's belt, or empty. */
     public static ItemStack get(Player p) {
+        BeltAccessory a = BeltAccessory.get();
+        if (a != null && a.has(p)) return a.worn(p);
         ItemStack s = BeltSlot.get(p);
         return Lanterns.is(s) ? s : ItemStack.EMPTY;
     }
@@ -52,6 +63,8 @@ public final class Belt {
             say(p, "Spectators can't carry a lantern");
             return 0;
         }
+        BeltAccessory a = BeltAccessory.get();
+        if (a != null && a.has(p)) return toggle(p, a);
         ItemStack on = BeltSlot.get(p);
         if (!on.isEmpty()) {
             if (!Lanterns.is(on)) {
@@ -75,6 +88,55 @@ public final class Belt {
         say(p, "Lantern on your belt");
         sync(p);
         return 1;
+    }
+
+    /** The same with the accessory slot (the command; the mod's client leaves its key alone then). Sounds: tick. */
+    private static int toggle(ServerPlayer p, BeltAccessory a) {
+        if (!a.worn(p).isEmpty()) {
+            giveBack(p, a.take(p));
+            say(p, "Lantern off your belt");
+            return 1;
+        }
+        ItemStack src = find(p);
+        if (src.isEmpty()) {
+            say(p, "No lantern to hang on your belt");
+            return 0;
+        }
+        ItemStack one = src.copy();
+        one.setCount(1);
+        if (!a.insert(p, one)) {
+            say(p, "Something else is worn there");
+            return 0;
+        }
+        src.shrink(1);
+        say(p, "Lantern on your belt");
+        return 1;
+    }
+
+    /**
+     * Every tick for a player with an accessory belt slot. A lantern still in the mod's own slot (worn before the other
+     * mod was installed) moves over, or back to the inventory if the slot is taken; a stack in the belt slot is cut to
+     * one; and putting a lantern on or taking it off sounds like it does with the key.
+     */
+    private static void accessoryTick(ServerPlayer p, BeltAccessory a) {
+        if (!p.isAlive()) return;
+        if (!a.has(p)) {
+            WORN.remove(p.getUUID());
+            return;
+        }
+        ItemStack own = BeltSlot.get(p);
+        if (Lanterns.is(own)) {
+            ItemStack moving = own.copy();
+            BeltSlot.set(p, ItemStack.EMPTY);
+            if (!a.insert(p, moving)) giveBack(p, moving);
+            WORN.remove(p.getUUID());
+        }
+        ItemStack rest = a.trim(p);
+        if (!rest.isEmpty()) giveBack(p, rest);
+        boolean on = !a.worn(p).isEmpty();
+        // nothing on the first look at a player object or dimension: logging in, respawning and travelling are silent
+        Worn last = WORN.put(p.getUUID(), new Worn(p, p.level(), on));
+        if (last != null && last.player() == p && last.level() == p.level() && last.on() != on && !p.isSpectator()) sound(p, on);
     }
 
     /** The lantern to hang: the main hand, the off hand, then the first one in the inventory. */
@@ -115,7 +177,11 @@ public final class Belt {
         level.addFreshEntity(e);
     }
 
+    /** Test hook: hang and take-off sounds played so far. */
+    public static int sounds;
+
     private static void sound(ServerPlayer p, boolean hang) {
+        sounds++;
         p.level().playSound(null, p.getX(), p.getY() + 0.8, p.getZ(), hang ? SoundEvents.LANTERN_PLACE : SoundEvents.LANTERN_HIT,
             SoundSource.PLAYERS, 0.6F, hang ? 1.25F : 1.05F);
     }
@@ -137,7 +203,9 @@ public final class Belt {
 
     /** Every tick: a belt that changed some other way (a command, a respawn, a new dimension) reaches its own client. */
     public static void tick(MinecraftServer server) {
+        BeltAccessory a = BeltAccessory.get();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (a != null) accessoryTick(p, a);
             Sent s = SENT.get(p.getUUID());
             ItemStack cur = BeltSlot.get(p);
             if (s == null ? !cur.isEmpty() : s.player() != p || s.level() != p.level() || !ItemStack.matches(s.stack(), cur)) sync(p);
@@ -156,6 +224,7 @@ public final class Belt {
         /*BeltNet.forget(p);
         *///?}
         SENT.remove(p.getUUID());
+        WORN.remove(p.getUUID());
     }
 
     public static void clear() {
@@ -163,6 +232,7 @@ public final class Belt {
         /*BeltNet.clear();
         *///?}
         SENT.clear();
+        WORN.clear();
     }
 
     /** Death without keepInventory (Inventory.dropAll): the lantern drops with the rest. */

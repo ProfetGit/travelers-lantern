@@ -63,7 +63,7 @@ public final class Director {
     static final int G = -10;
     static final java.util.List<Float> stepLight = new java.util.ArrayList<>();
     /** Scenes played at midnight, where the lantern's light is at full strength. */
-    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle");
+    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios");
     /** Flicker: per tick, the biggest change of the lantern's light at fixed ground corners around the start spot. */
     static final java.util.List<Float> flicker = new java.util.ArrayList<>();
     static float[] flickerPrev;
@@ -221,7 +221,11 @@ public final class Director {
             case "title" -> Integer.MAX_VALUE;
             //?}
             case "step" -> 70;
-            case "death", "keep" -> 90;
+            case "wall" -> 110;
+            case "crawl" -> 80;
+            case "death", "keep", "curios_death", "curios_keep" -> 90;
+            case "curios" -> 190;
+            case "curios_menu" -> 80;
             default -> 60;
         };
     }
@@ -240,6 +244,15 @@ public final class Director {
         mc.player.setYRot(-90);
         mc.player.setYHeadRot(-90);
         mc.player.yBodyRot = -90;
+        // a one-block-wide tunnel to rub along, or a ceiling that makes the player crawl (both removed at the end)
+        if ("wall".equals(s)) {
+            for (int z = -1; z <= 1; z += 2) cmd(mc, "fill -2 " + (G + 1) + " " + z + " 20 " + (G + 3) + " " + z + " minecraft:stone");
+        }
+        if ("crawl".equals(s)) cmd(mc, "fill -2 " + (G + 2) + " -1 20 " + (G + 2) + " 1 minecraft:stone");
+        if (s.startsWith("curios")) {
+            CuriosScenes.reset(mc);
+            cmd(mc, "gamerule keep_inventory " + "curios_keep".equals(s), "kill @e[type=item]", "clear " + p, "give " + p + " lantern 2");
+        }
         if ("keep".equals(s) || "death".equals(s)) {
             // a known inventory: two lanterns in hand, nothing on the belt, no drops lying around
             cmd(mc, "gamerule keep_inventory " + "keep".equals(s), "kill @e[type=item]", "clear " + p, "item replace entity " + p + " armor.body with air",
@@ -258,6 +271,19 @@ public final class Director {
                 if (t == 2) KeyMapping.click(Keys.TOGGLE.getDefaultKey());
             }
             case "walk" -> hold(o.keyUp, t < 60);
+            case "wall" -> {
+                // walk into one wall, then the other, then stand against it
+                float yaw = -90 + (t >= 35 && t < 60 ? -40 : 40);
+                mc.player.setYRot(yaw);
+                mc.player.setYHeadRot(yaw);
+                hold(o.keyUp, t >= 5 && t < 80);
+                if (t == 5) resetGround();
+            }
+            case "crawl" -> {
+                hold(o.keyUp, t >= 30 && t < 60);
+                // after the drop into the crawl, which carries the whole lantern down with the hip
+                if (t == 25) resetGround();
+            }
             case "light" -> {
                 hold(o.keyUp, t < 60);
                 if (t == 0) busyAtStart = DynamicLight.busyTicks;
@@ -383,10 +409,23 @@ public final class Director {
                 // before the respawned player can pick the drops up again (40-tick pickup delay)
                 if (t == 32 && s.equals("death")) onServer(mc, "dropped", sp -> droppedLanterns(sp) >= 2, sp -> droppedLanterns(sp) + " lanterns lying at the death spot (belt + hand)");
             }
+            case "curios" -> CuriosScenes.tick(mc, t);
+            case "curios_menu" -> CuriosScenes.menuTick(mc, t);
+            case "curios_death", "curios_keep" -> CuriosScenes.deathTick(mc, s, t);
             default -> {
             }
         }
         if ((s.equals("walk") || s.equals("sprint") || s.equals("jump")) && t > 10 && t < 60) walkAngle = Math.max(walkAngle, lastAngle);
+    }
+
+    private static void resetGround() {
+        io.github.profetgit.travelerslantern.client.Swing.maxLift = 0;
+        io.github.profetgit.travelerslantern.client.Swing.groundHits = 0;
+    }
+
+    private static String ground() {
+        return String.format(Locale.ROOT, "ground check moved the weight up %d times, at most %.3f blocks in one step; rod up to %.1f deg",
+            io.github.profetgit.travelerslantern.client.Swing.groundHits, io.github.profetgit.travelerslantern.client.Swing.maxLift, maxAngle);
     }
 
     private static void click(io.github.profetgit.profetsettings.ProfetSettingsScreen hub, int[] p) {
@@ -456,6 +495,17 @@ public final class Director {
                     "on the ledge %b, biggest change of the ledge top's light in one tick %.2f; per tick: %s", onTop, jump, seq.toString().trim()));
                 cmd(mc, "fill 3 " + (G + 1) + " -4 9 " + (G + 1) + " 4 minecraft:air");
             }
+            case "wall" -> {
+                check("drawn", drawn > 0, drawn + " lantern draws");
+                check("no_wall_lift", io.github.profetgit.travelerslantern.client.Swing.maxLift < 0.1, ground());
+                for (int z = -1; z <= 1; z += 2) cmd(mc, "fill -2 " + (G + 1) + " " + z + " 20 " + (G + 3) + " " + z + " minecraft:air");
+            }
+            case "crawl" -> {
+                check("drawn", drawn > 0, drawn + " lantern draws");
+                check("floor_holds", mc.player.isVisuallyCrawling() && io.github.profetgit.travelerslantern.client.Swing.groundHits > 0
+                    && io.github.profetgit.travelerslantern.client.Swing.maxLift < 0.1, "crawling " + mc.player.isVisuallyCrawling() + ", " + ground());
+                cmd(mc, "fill -2 " + (G + 2) + " -1 20 " + (G + 2) + " 1 minecraft:air");
+            }
             case "turn" -> {
                 check("twist", maxTwist > 8 && maxTwist < 111, String.format(Locale.ROOT, "lantern lagged the turn by up to %.1f deg", maxTwist));
             }
@@ -509,6 +559,7 @@ public final class Director {
                 onServer(mc, "belt_empty", sp -> io.github.profetgit.travelerslantern.BeltSlot.get(sp).isEmpty(), sp -> "respawned belt: " + io.github.profetgit.travelerslantern.BeltSlot.get(sp));
                 onServer(mc, "no_light", sp -> Lights.cellOf(sp.getUUID()) == null && lightsNear(sp) == 0, sp -> Lights.status());
             }
+            case "curios_death", "curios_keep" -> CuriosScenes.deathEnd(mc, s);
             case "keep" -> {
                 onServer(mc, "kept", sp -> Lanterns.is(io.github.profetgit.travelerslantern.BeltSlot.get(sp)), sp -> "respawned belt: " + io.github.profetgit.travelerslantern.BeltSlot.get(sp));
                 check("client_kept", !BeltClient.beltOf(mc.player).isEmpty(), "client sees " + BeltClient.beltOf(mc.player));

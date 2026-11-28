@@ -40,6 +40,11 @@ mixin {
 
 repositories {
     mavenCentral()
+    maven {
+        name = 'TheIllusiveC4'
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
 }
 
 // the root build compiles the Sodium/Iris stand-ins for Java 21: this one needs them as Java 17 class files
@@ -52,6 +57,8 @@ tasks.register('compatStubs17', JavaCompile) {
 
 dependencies {
     compileOnly files(layout.buildDirectory.dir('compat-stubs')).builtBy('compatStubs17')
+    // optional: the Curios belt slot (platform/forge/CuriosBelt); compile only, not shipped or required
+    compileOnly('top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api') { transitive = false }
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }

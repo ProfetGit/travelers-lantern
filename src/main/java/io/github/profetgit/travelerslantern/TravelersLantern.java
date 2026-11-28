@@ -8,6 +8,8 @@ public final class TravelersLantern {
     public static final String MOD_ID = "travelers_lantern";
     /** The server command; a client that sees it in the server's command tree knows the server has the mod. */
     public static final String COMMAND = "travelerslantern";
+    /** A subcommand only a server that keeps lanterns in an accessory slot (Curios) lists: its clients leave the key alone. */
+    public static final String SLOT_COMMAND = "slot";
     public static final Logger LOG = LoggerFactory.getLogger("Traveler's Lantern");
     private static String loader = "?";
 

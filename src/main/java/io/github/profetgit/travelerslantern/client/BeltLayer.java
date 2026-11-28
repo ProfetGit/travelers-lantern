@@ -120,7 +120,7 @@ public final class BeltLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     @Override
     public void render(PoseStack ps, MultiBufferSource c, int light, AbstractClientPlayer p, float limbSwing,
                        float limbSwingAmount, float partial, float age, float yaw, float pitch) {
-        ItemStack belt = BeltClient.beltOf(p);
+        ItemStack belt = BeltClient.lookOf(p);
         if (belt.isEmpty() || p.isSpectator()) return;
         BlockState lantern = Lanterns.hanging(belt);
         PlayerModel<AbstractClientPlayer> m = getParentModel();

@@ -19,3 +19,10 @@ mandatory = true
 versionRange = "[${mc},${mc_next})"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.travelers_lantern]]
+modId = "curios"
+mandatory = false
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

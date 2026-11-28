@@ -23,6 +23,8 @@ final class MpDirector {
     static final int SECONDS = Integer.getInteger("travelers_lantern.demo.mp.seconds", 60);
     /** Players the wearer waits for (itself and any watchers) before it starts, at most two minutes. */
     static final int PLAYERS = Integer.getInteger("travelers_lantern.demo.mp.players", 1);
+    /** The case runs with Curios on both sides. */
+    static final boolean CURIOS = Boolean.getBoolean("travelers_lantern.demo.curios");
     static int tick = -1, drawnAtStart, othersAtStart, startAt = -1;
     /** The script reads these lines to check the server's side. */
     static BlockPos lastLight;
@@ -65,7 +67,10 @@ final class MpDirector {
             mc.player.getInventory().setSelectedSlot(0);
             send(mc, "tp @s 0.5 -60 0.5 -90 0");
         }
-        if (t == 10) KeyMapping.click(Keys.TOGGLE.getDefaultKey());
+        if (t == 10) {
+            if (CURIOS) check(mc, "accessory", BeltClient.keyIdle(mc.player), "the lantern goes in the Curios belt slot, key idle");
+            toggle(mc);
+        }
         if (t == 40) {
             check(mc, "belt", !BeltClient.beltOf(mc.player).isEmpty(), "belt " + BeltClient.beltOf(mc.player) + ", server mod " + serverMod);
             int held = Lanterns.is(mc.player.getMainHandItem()) ? mc.player.getMainHandItem().getCount() : 0;
@@ -82,7 +87,7 @@ final class MpDirector {
                 io.github.profetgit.travelerslantern.client.DynamicLight.busyTicks + " ticks rebuilt the light, "
                     + io.github.profetgit.travelerslantern.client.DynamicLight.rebuilt + " sections");
         }
-        if (t == 120) KeyMapping.click(Keys.TOGGLE.getDefaultKey());
+        if (t == 120) toggle(mc);
         if (t == 150) {
             check(mc, "off", BeltClient.beltOf(mc.player).isEmpty(), "belt " + BeltClient.beltOf(mc.player));
             ItemStack hand = mc.player.getMainHandItem();
@@ -92,6 +97,12 @@ final class MpDirector {
             System.out.println("[bldemo] player at " + mc.player.blockPosition().toShortString());
         }
         if (t == 170) Director.finish();
+    }
+
+    /** The key, or with the Curios slot (where the key is idle) the command that moves the lantern in and out of it. */
+    private static void toggle(Minecraft mc) {
+        if (CURIOS) send(mc, "travelerslantern");
+        else KeyMapping.click(Keys.TOGGLE.getDefaultKey());
     }
 
     /** This client lights its own lantern: the player and the ground beside it are lit, and no light block is involved. */

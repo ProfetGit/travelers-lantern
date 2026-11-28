@@ -425,6 +425,10 @@ public final class Swing {
         pz = bz - vz * hs;
     }
 
+    /** For the tests: the furthest the ground check has moved a weight up in one step, and how often it did. */
+    public static double maxLift;
+    public static int groundHits;
+
     /** Keeps the weight above solid ground (a bed, the floor of a crawl space). */
     private void ground(float radius, double hs) {
         ClientLevel lv = level;
@@ -436,6 +440,8 @@ public final class Swing {
         if (shape.isEmpty()) return;
         double top = at.getY() + shape.max(Direction.Axis.Y);
         if (by - radius >= top) return;
+        maxLift = Math.max(maxLift, top + radius - by);
+        groundHits++;
         double vy = Math.max(0, (by - py) / hs);
         by = top + radius;
         py = by - vy * hs;

@@ -63,10 +63,16 @@ tasks.named<Jar>("jar") {
 
 repositories {
     mavenCentral()
+    maven("https://maven.theillusivec4.top/") {
+        name = "TheIllusiveC4"
+        content { includeGroup("top.theillusivec4.curios") }
+    }
 }
 
 dependencies {
     compileOnly(files(rootProject.layout.buildDirectory.dir("compat-stubs")).builtBy(rootProject.tasks.named("compatStubs")))
+    // optional: the Curios belt slot (platform/neoforge/CuriosBelt); compile only, not shipped or required
+    compileOnly("top.theillusivec4.curios:curios-neoforge:${property("deps.curios")}:api") { isTransitive = false }
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

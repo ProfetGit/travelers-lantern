@@ -24,6 +24,7 @@
 - **Smooth moving light.** The light glides along with the lantern instead of jumping a block at a time, and eases over steps and ledges. No other light mod needed.
 - **Fits the moment.** A soft glow at noon or in a lit room, full strength at night and underground. It fades between the two as you walk in and out of caves.
 - **Every lantern.** Lanterns, soul lanterns (a dimmer light), copper lanterns and lanterns from other mods.
+- **Curios belt slot.** With Curios installed, wear your lantern in its belt slot instead of using a key.
 - **Works on any server.** On a server without the mod, only you see your lantern. With the mod on the server, everyone sees everyone's lanterns and light, and even players without the mod get the light.
 
 ![How to use](https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/desc/title-how-to-use.webp)
@@ -31,6 +32,8 @@
 Carry a lantern and press **B**. The one in your hand goes on your belt first, otherwise one from your inventory. Press **B** again to take it off. Change the key in Controls.
 
 On a server without the mod the lantern stays an ordinary item in your inventory, and your belt just shows it. On a server with the mod (and in singleplayer) it moves into the belt slot, so it's kept when you log out and drops like any item when you die (with `keepInventory` on, you keep it).
+
+**With [Curios](https://www.curseforge.com/minecraft/mc-mods/curios)** (NeoForge on 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1; Forge and NeoForge on 1.20.1), on a server that has both mods and in singleplayer, put your lantern in the Curios **belt** slot. The B key does nothing there, so it's free for other mods. A lantern you were already wearing moves into the slot. Hide the lantern with the slot's eye toggle (it still lights your way), and Curios decides whether you keep it when you die. Without Curios, or on a server without Traveler's Lantern, B works as described above.
 
 ![Settings](https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/desc/title-settings.webp)
 
@@ -40,15 +43,18 @@ The settings are in a screen (the golem button in the game menu, Mod Menu on Fab
 
 - Works with Sodium, and with Iris shaders: shader packs see the belt lantern as a held light, with its own colour (amber, blue for a soul lantern, green for copper lanterns) for packs that use it.
 - Works with Fresh Animations and its player animations: the lantern follows the animated hips.
+- Curios is optional. The mod gives players a belt slot if no other mod has.
 - Client and server are both optional: a client with the mod can join any server, and a client without it can join a server that has it.
 
 ![Installation](https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/desc/title-installation.webp)
 
-Put the jar for your loader in your `mods` folder: Fabric, Quilt, NeoForge or Forge, for your Minecraft version (26.3, 26.2, 26.1.2, 1.21.11, 1.21.1 or 1.20.1; Quilt uses the Fabric jar). No other mods needed. Before removing it from a server, take your lantern off (press B), or it waits in the hidden belt slot until the mod is back.
+Put the jar for your loader in your `mods` folder: Fabric, Quilt, NeoForge or Forge, for your Minecraft version (26.3, 26.2, 26.1.2, 1.21.11, 1.21.1 or 1.20.1; Quilt uses the Fabric jar). No other mods needed. Before removing it from a server, take your lantern off (press B), or it waits in the hidden belt slot until the mod is back. Before removing Curios, take your lantern out of its belt slot.
 
 ![Good to know](https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/desc/title-good-to-know.webp)
 
 - The light shines through walls, as with other moving-light mods.
+- Curios has one belt slot unless a modpack adds more, so the lantern shares it with other belts.
+- Another mod that also draws a lantern worn in the Curios belt slot will show a second one.
 - A soul lantern gives less light than a normal one, just like the blocks.
 
 ![More from Profet](https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/desc/title-more-from-profet.webp)

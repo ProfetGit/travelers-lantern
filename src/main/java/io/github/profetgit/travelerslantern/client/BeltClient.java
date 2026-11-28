@@ -1,12 +1,14 @@
 package io.github.profetgit.travelerslantern.client;
 
 import io.github.profetgit.travelerslantern.TravelersLantern;
+import io.github.profetgit.travelerslantern.BeltAccessory;
 import io.github.profetgit.travelerslantern.BeltSlot;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +22,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class BeltClient {
     private static boolean serverMod;
+    /** The server keeps lanterns in an accessory slot (an older server with the mod doesn't, whatever else adds one). */
+    private static boolean serverSlot;
     private static boolean worldPass;
     /** The connection that was last told how this client lights lanterns, and what it was told. */
     private static Object told;
@@ -44,11 +48,14 @@ public final class BeltClient {
 
     public static void tick(Minecraft mc) {
         ClientPacketListener c = mc.getConnection();
-        serverMod = c != null && c.getCommands().getRoot().getChild(TravelersLantern.COMMAND) != null;
+        var command = c == null ? null : c.getCommands().getRoot().getChild(TravelersLantern.COMMAND);
+        serverMod = command != null;
+        serverSlot = serverMod && command.getChild(TravelersLantern.SLOT_COMMAND) != null;
         LocalPlayer p = mc.player;
         while (Keys.TOGGLE.consumeClick()) {
             if (p == null || mc.gameMode == null) continue;
-            if (serverMod) c.sendCommand(TravelersLantern.COMMAND);
+            if (keyIdle(p)) hintSlot(p);
+            else if (serverMod) c.sendCommand(TravelersLantern.COMMAND);
             else VirtualBelt.toggle(mc, p);
         }
         // a server with the mod shows light blocks only to clients that don't draw the light themselves
@@ -62,12 +69,42 @@ public final class BeltClient {
         DynamicLight.tick(mc);
     }
 
-    /** What hangs on this entity's belt. */
+    /** The key does nothing when the lantern is worn in an accessory slot the server fills (Curios). */
+    public static boolean keyIdle(LocalPlayer p) {
+        return serverSlot && BeltAccessory.active(p);
+    }
+
+    /** Says once, the first time the idle key is pressed, where the lantern goes now. */
+    private static void hintSlot(LocalPlayer p) {
+        Config c = Config.get();
+        if (c.slotHintShown) return;
+        c.slotHintShown = true;
+        Config.save();
+        p.sendOverlayMessage(Component.translatable(TravelersLantern.MOD_ID + ".slot_hint"));
+    }
+
+    /** The lantern on this entity's belt (what lights up). */
     public static ItemStack beltOf(LivingEntity e) {
         Minecraft mc = Minecraft.getInstance();
+        BeltAccessory a = BeltAccessory.get();
+        if (a != null && a.has(e)) {
+            ItemStack s = a.worn(e);
+            // elsewhere an empty slot still leaves the server's belt or the client-only one below
+            if (!s.isEmpty() || serverSlot) return s;
+        }
         if (!serverMod && e == mc.player) return VirtualBelt.lantern(mc.player);
         ItemStack s = BeltSlot.get(e);
         return Lanterns.is(s) ? s : ItemStack.EMPTY;
+    }
+
+    /** The lantern to draw: an accessory slot can show a cosmetic one, or be set to hidden. */
+    public static ItemStack lookOf(LivingEntity e) {
+        BeltAccessory a = BeltAccessory.get();
+        if (a != null) {
+            ItemStack s = a.look(e);
+            if (s != null) return s;
+        }
+        return beltOf(e);
     }
 
     /** Before 1.20.5: the server sent the belt of an entity (BeltNet). */
