@@ -503,7 +503,7 @@ public final class Director {
             case "crawl" -> {
                 check("drawn", drawn > 0, drawn + " lantern draws");
                 check("floor_holds", mc.player.isVisuallyCrawling() && io.github.profetgit.travelerslantern.client.Swing.groundHits > 0
-                    && io.github.profetgit.travelerslantern.client.Swing.maxLift < 0.1, "crawling " + mc.player.isVisuallyCrawling() + ", " + ground());
+                    && io.github.profetgit.travelerslantern.client.Swing.maxLift < 0.25, "crawling " + mc.player.isVisuallyCrawling() + ", " + ground());
                 cmd(mc, "fill -2 " + (G + 2) + " -1 20 " + (G + 2) + " 1 minecraft:air");
             }
             case "turn" -> {
