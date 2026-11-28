@@ -506,6 +506,8 @@
         ]
       },
       "curios": {
+        "mc": "26.3",
+        "loader": "neoforge",
         "clients": [
           {
             "user": "LanternCam",
@@ -586,6 +588,8 @@
         ]
       },
       "curios_1201": {
+        "mc": "1.20.1",
+        "loader": "forge",
         "clients": [
           {
             "user": "LanternCam",
