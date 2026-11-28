@@ -220,7 +220,7 @@
             "1.21.1"
           ],
           "loader": "neoforge",
-          "scenes": "curios,curios_menu,curios_death,curios_keep",
+          "scenes": "curios,curios_menu,curios_death,curios_keep", "smoke": "curios,curios_menu,curios_death,curios_keep",
           "addons": [
             "curios"
           ]
@@ -231,7 +231,7 @@
             "forge",
             "neoforge"
           ],
-          "scenes": "curios,curios_menu,curios_death,curios_keep",
+          "scenes": "curios,curios_menu,curios_death,curios_keep", "smoke": "curios,curios_menu,curios_death,curios_keep",
           "addons": [
             "curios"
           ]
@@ -314,7 +314,7 @@
             "1.21.1"
           ],
           "loader": "neoforge",
-          "scenes": "curios,curios_menu,curios_death,curios_keep",
+          "scenes": "curios,curios_menu,curios_death,curios_keep", "smoke": "curios,curios_menu,curios_death,curios_keep",
           "addons": [
             "curios"
           ]
@@ -325,7 +325,7 @@
             "forge",
             "neoforge"
           ],
-          "scenes": "curios,curios_menu,curios_death,curios_keep",
+          "scenes": "curios,curios_menu,curios_death,curios_keep", "smoke": "curios,curios_menu,curios_death,curios_keep",
           "addons": [
             "curios"
           ]
