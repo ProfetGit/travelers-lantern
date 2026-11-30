@@ -15,8 +15,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
+import java.util.function.Predicate;
 
-// The walker seen from beside, close: which hip the lantern hangs on, or (with stops) the clink when it knocks a leg.
+// The walker seen from beside, close: which hip the lantern hangs on, whether it's there at all (onlyWhile), or (with
+// stops) the clink when it knocks a leg.
 public final class WalkScene extends Stage {
     private static final double LOOP = 8 * PreviewRig.STRIDE;
     // the ground's pattern repeats after the blocks one loop walks
@@ -35,10 +37,21 @@ public final class WalkScene extends Stage {
     private float yaw = Float.NaN;
     private double yawAt;
     private int heard = -1;
+    // for an option that shows or hides the lantern: when it's shown, the note when it isn't, and whether its light stays
+    private Predicate<Config> shown = c -> true;
+    private String hiddenNote;
+    private boolean lightStays;
 
     public WalkScene(boolean stops) {
         this.stops = stops;
         this.period = stops ? LOOP + STAND + EASE : LOOP;
+    }
+
+    public WalkScene onlyWhile(Predicate<Config> shown, String hiddenNote, boolean lightStays) {
+        this.shown = shown;
+        this.hiddenNote = hiddenNote;
+        this.lightStays = lightStays;
+        return this;
     }
 
     private PreviewRig.Move move(double t, boolean left) {
@@ -94,7 +107,9 @@ public final class WalkScene extends Stage {
         Mesh mesh = new Mesh();
         double scroll = (f.move().walked() * BLOCKS / LOOP) % BLOCKS;
         int base = (int) Math.floor(scroll);
-        float level = cfg.clientLight ? 15 : 0;
+        boolean hung = shown.test(cfg);
+        boolean lit = cfg.clientLight && (hung || lightStays);
+        float level = lit ? 15 : 0;
         float cx = ox + 99, cy = y + 112;
         for (int ix = -6; ix <= 6; ix++) {
             for (int iz = base - 7; iz <= base + 8; iz++) {
@@ -111,13 +126,13 @@ public final class WalkScene extends Stage {
         Props.shadow(mesh, cam, 0, 0, 0);
         mesh.draw(g, x, y, w, h, false);
         BlockState lantern = Props.lantern();
-        float[] light = cfg.clientLight ? new float[] {0.92F, 0.82F, 0.72F} : new float[] {0.34F, 0.36F, 0.46F};
+        float[] light = lit ? new float[] {0.92F, 0.82F, 0.72F} : new float[] {0.34F, 0.36F, 0.46F};
         Figure.add(mesh, cam, PreviewRig.toWorld(f.move().yaw()), PreviewRig.pose(f.move()), light);
-        Props.lantern(mesh, cam, lantern, f.lantern());
+        if (hung) Props.lantern(mesh, cam, lantern, f.lantern());
         mesh.draw(g, x, y, w, h, true);
         Vector3f at = cam.project(new Vector3f(f.weight()));
         float[] tint = Lanterns.flame(lantern);
-        halo(g, at.x, at.y, 30, ARGB.colorFromFloat(0.22F, tint[0], tint[1], tint[2]));
+        if (lit) halo(g, at.x, at.y, 30, ARGB.colorFromFloat(0.22F, tint[0], tint[1], tint[2]));
 
         if (stops) {
             boolean loud = cfg.clinks && cfg.clinkVolume > 0;
@@ -127,6 +142,8 @@ public final class WalkScene extends Stage {
             } else {
                 note(g, x, y, w, h, t("off.clinks"));
             }
+        } else if (!hung) {
+            note(g, x, y, w, h, t(hiddenNote));
         } else if (!cfg.clientLight) {
             note(g, x, y, w, h, t("off.light"));
         }

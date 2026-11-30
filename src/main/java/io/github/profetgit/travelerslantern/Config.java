@@ -12,6 +12,13 @@ public final class Config {
      * that follows the lantern; nothing is placed in the world). Players with the mod light every lantern themselves.
      */
     public boolean light = true;
+    /**
+     * Server (in singleplayer and a hosted LAN world: this file): everyone has a lantern on their belt without carrying
+     * one. It never becomes an item. The key still takes it off and puts it back.
+     */
+    public boolean freeLantern = false;
+    /** Client: belt lanterns are drawn (off: only their light, for mods that animate the player's body their own way). */
+    public boolean showLantern = true;
     /** Client: belt lanterns light what you see. */
     public boolean clientLight = true;
     /**

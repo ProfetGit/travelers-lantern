@@ -3,6 +3,7 @@ package io.github.profetgit.travelerslantern.server;
 import com.mojang.datafixers.util.Pair;
 import io.github.profetgit.travelerslantern.BeltAccessory;
 import io.github.profetgit.travelerslantern.BeltSlot;
+import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
 import java.util.HashMap;
 import java.util.List;
@@ -28,7 +29,8 @@ import net.minecraft.world.item.ItemStack;
  * mod ignores it). The player's own client isn't sent its equipment, so that one goes out here. Before 1.20.5 there is no
  * BODY slot: the belt is a field of the player (BeltSlot) and BeltNet sends it to the clients that have the mod.
  * With Curios (BeltAccessory) a player's lantern is in its belt slot instead; the death drop and the respawn copy below
- * only ever touch the mod's own slot, so Curios alone drops and keeps what it holds.
+ * only ever touch the mod's own slot, so Curios alone drops and keeps what it holds. With freeLantern on, the own slot
+ * also holds the free lantern (FreeLantern), also for a player with an empty Curios slot.
  */
 public final class Belt {
     /**
@@ -46,13 +48,19 @@ public final class Belt {
     private record Worn(ServerPlayer player, net.minecraft.world.level.Level level, boolean on) {
     }
 
+    /** Whether the command trees the players hold say that everyone gets a lantern. */
+    private static Boolean toldFree;
+
     private Belt() {
     }
 
     /** The lantern on the player's belt, or empty. */
     public static ItemStack get(Player p) {
         BeltAccessory a = BeltAccessory.get();
-        if (a != null && a.has(p)) return a.worn(p);
+        if (a != null && a.has(p)) {
+            ItemStack worn = a.worn(p);
+            if (!worn.isEmpty() || !(p instanceof ServerPlayer sp && FreeLantern.worn(sp))) return worn;
+        }
         ItemStack s = BeltSlot.get(p);
         return Lanterns.is(s) ? s : ItemStack.EMPTY;
     }
@@ -64,6 +72,25 @@ public final class Belt {
             return 0;
         }
         BeltAccessory a = BeltAccessory.get();
+        if (FreeLantern.worn(p)) {
+            FreeLantern.remove(p);
+            FreeLantern.tookOff(p);
+            sound(p, false);
+            say(p, "Lantern off your belt");
+            sync(p);
+            return 1;
+        }
+        if (Config.get().freeLantern && FreeLantern.beltFree(p)) {
+            p.removeTag(FreeLantern.OFF);
+            // a lantern in a hand is hung instead of the free one (that's how to wear a soul or copper lantern)
+            if (!Lanterns.is(p.getMainHandItem()) && !Lanterns.is(p.getOffhandItem())) {
+                FreeLantern.give(p);
+                sound(p, true);
+                say(p, "Lantern on your belt");
+                sync(p);
+                return 1;
+            }
+        }
         if (a != null && a.has(p)) return toggle(p, a);
         ItemStack on = BeltSlot.get(p);
         if (!on.isEmpty()) {
@@ -73,6 +100,7 @@ public final class Belt {
             }
             BeltSlot.set(p, ItemStack.EMPTY);
             giveBack(p, on);
+            FreeLantern.tookOff(p);
             sound(p, false);
             say(p, "Lantern off your belt");
             sync(p);
@@ -94,6 +122,7 @@ public final class Belt {
     private static int toggle(ServerPlayer p, BeltAccessory a) {
         if (!a.worn(p).isEmpty()) {
             giveBack(p, a.take(p));
+            FreeLantern.tookOff(p);
             say(p, "Lantern off your belt");
             return 1;
         }
@@ -125,7 +154,7 @@ public final class Belt {
             return;
         }
         ItemStack own = BeltSlot.get(p);
-        if (Lanterns.is(own)) {
+        if (Lanterns.is(own) && !FreeLantern.worn(p)) {
             ItemStack moving = own.copy();
             BeltSlot.set(p, ItemStack.EMPTY);
             if (!a.insert(p, moving)) giveBack(p, moving);
@@ -204,7 +233,13 @@ public final class Belt {
     /** Every tick: a belt that changed some other way (a command, a respawn, a new dimension) reaches its own client. */
     public static void tick(MinecraftServer server) {
         BeltAccessory a = BeltAccessory.get();
+        boolean free = Config.get().freeLantern;
+        if (toldFree != null && toldFree != free) {
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) server.getCommands().sendCommands(p);
+        }
+        toldFree = free;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            FreeLantern.tick(p);
             if (a != null) accessoryTick(p, a);
             Sent s = SENT.get(p.getUUID());
             ItemStack cur = BeltSlot.get(p);
@@ -233,6 +268,7 @@ public final class Belt {
         *///?}
         SENT.clear();
         WORN.clear();
+        toldFree = null;
     }
 
     /** Death without keepInventory (Inventory.dropAll): the lantern drops with the rest. */
@@ -240,6 +276,10 @@ public final class Belt {
         if (!(p instanceof ServerPlayer sp)) return;
         ItemStack s = BeltSlot.get(sp);
         if (!Lanterns.is(s)) return;
+        if (FreeLantern.worn(sp)) {
+            FreeLantern.remove(sp);
+            return;
+        }
         BeltSlot.set(sp, ItemStack.EMPTY);
         drop(sp, s, true);
     }

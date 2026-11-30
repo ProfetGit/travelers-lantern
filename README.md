@@ -22,7 +22,9 @@
 - **Hands-free light.** Press B and the lantern goes from your hand to your belt. Press B again to take it back.
 - **It really swings.** The lantern hangs from your hip and swings as you walk, sprint, jump and turn, and gives a quiet clink when it knocks against your leg.
 - **Smooth moving light.** The light glides along with the lantern instead of jumping a block at a time, and eases over steps and ledges. No other light mod needed.
-- **Fits the moment.** A soft glow at noon or in a lit room, full strength at night and underground. It fades between the two as you walk in and out of caves.
+- **Softer in daylight, if you like.** Turn it on for a gentle glow at noon or in a lit room and full strength at night and underground. Off by default: always full strength.
+- **No item needed (optional).** Give everyone a belt lantern without crafting one.
+- **Hide the model (optional).** Keep the light without drawing the lantern, for mods that animate your body their own way.
 - **Every lantern.** Lanterns, soul lanterns (a dimmer light), copper lanterns and lanterns from other mods.
 - **Curios belt slot.** With Curios installed, wear your lantern in its belt slot instead of using a key.
 - **Works on any server.** On a server without the mod, only you see your lantern. With the mod on the server, everyone sees everyone's lanterns and light, and even players without the mod get the light.
@@ -33,11 +35,13 @@ Carry a lantern and press **B**. The one in your hand goes on your belt first, o
 
 On a server without the mod the lantern stays an ordinary item in your inventory, and your belt just shows it. On a server with the mod (and in singleplayer) it moves into the belt slot, so it's kept when you log out and drops like any item when you die (with `keepInventory` on, you keep it).
 
+**Don't want to carry an item?** Turn on **No item needed** (`freeLantern`, off by default): everyone has a lantern on their belt without crafting one. It never turns into an item, and B still takes it off and puts it back. Hold a soul or copper lantern while hanging to wear that one instead. In your own world use the settings screen. On a server, set it in the server's config or run `/travelerslantern free true` as an operator; the server needs the mod.
+
 **With [Curios](https://www.curseforge.com/minecraft/mc-mods/curios)** (NeoForge on 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1; Forge and NeoForge on 1.20.1), on a server that has both mods and in singleplayer, put your lantern in the Curios **belt** slot. The B key does nothing there, so it's free for other mods. A lantern you were already wearing moves into the slot. Hide the lantern with the slot's eye toggle (it still lights your way), and Curios decides whether you keep it when you die. Without Curios, or on a server without Traveler's Lantern, B works as described above.
 
 ![Settings](https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/desc/title-settings.webp)
 
-The settings are in a screen (the golem button in the game menu, Mod Menu on Fabric and Quilt, or the mod list on NeoForge and Forge) and in `config/travelers_lantern.json`: `clinks` and `clinkVolume` (0 to 100; 0 mutes the lantern on your belt), `softInDaylight` (off by default: on, the light is softer in bright places), `smoothLight` (off: the light moves a block at a time, which is lighter on slow computers), `lightUpdatesPerSecond` (20 to 60), `clientLight` (the lantern lights things at all), `leftSide` (which hip). On Minecraft 26.3 each option shows a live preview, with your own skin. On a server, operators can use `/travelerslantern light [true|false]` to turn the light off or on for players who don't have the mod.
+The settings are in a screen (the golem button in the game menu, Mod Menu on Fabric and Quilt, or the mod list on NeoForge and Forge) and in `config/travelers_lantern.json`: `clinks` and `clinkVolume` (0 to 100; 0 mutes the lantern on your belt), `softInDaylight` (off by default: on, the light is softer in bright places), `smoothLight` (off: the light moves a block at a time, which is lighter on slow computers), `lightUpdatesPerSecond` (20 to 60), `clientLight` (the lantern lights things at all), `leftSide` (which hip), `showLantern` (off: belt lanterns are hidden on your screen and their light stays), `freeLantern` (no item needed, see above). On Minecraft 26.3 each option shows a live preview, with your own skin. On a server, operators can use `/travelerslantern light [true|false]` to turn the light off or on for players who don't have the mod.
 
 ![Compatibility](https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/desc/title-compatibility.webp)
 

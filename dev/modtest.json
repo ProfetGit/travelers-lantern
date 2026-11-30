@@ -56,6 +56,8 @@
     "off",
     "death",
     "keep",
+    "hidden",
+    "free",
     "colours",
     "title"
   ],
@@ -220,7 +222,7 @@
             "1.21.1"
           ],
           "loader": "neoforge",
-          "scenes": "curios,curios_menu,curios_death,curios_keep", "smoke": "curios,curios_menu,curios_death,curios_keep",
+          "scenes": "curios,curios_menu,curios_death,curios_keep,curios_free", "smoke": "curios,curios_menu,curios_death,curios_keep,curios_free",
           "addons": [
             "curios"
           ]
@@ -231,7 +233,7 @@
             "forge",
             "neoforge"
           ],
-          "scenes": "curios,curios_menu,curios_death,curios_keep", "smoke": "curios,curios_menu,curios_death,curios_keep",
+          "scenes": "curios,curios_menu,curios_death,curios_keep,curios_free", "smoke": "curios,curios_menu,curios_death,curios_keep,curios_free",
           "addons": [
             "curios"
           ]
@@ -314,7 +316,7 @@
             "1.21.1"
           ],
           "loader": "neoforge",
-          "scenes": "curios,curios_menu,curios_death,curios_keep", "smoke": "curios,curios_menu,curios_death,curios_keep",
+          "scenes": "curios,curios_menu,curios_death,curios_keep,curios_free", "smoke": "curios,curios_menu,curios_death,curios_keep,curios_free",
           "addons": [
             "curios"
           ]
@@ -325,7 +327,7 @@
             "forge",
             "neoforge"
           ],
-          "scenes": "curios,curios_menu,curios_death,curios_keep", "smoke": "curios,curios_menu,curios_death,curios_keep",
+          "scenes": "curios,curios_menu,curios_death,curios_keep,curios_free", "smoke": "curios,curios_menu,curios_death,curios_keep,curios_free",
           "addons": [
             "curios"
           ]
@@ -504,6 +506,150 @@
             "expect": "0 lanterns lit, 0 light blocks shown"
           }
         ]
+      },
+      "free": {
+        "clients": [
+          {
+            "user": "LanternCam",
+            "role": "wear",
+            "uuid": "5e1dcaa0-0000-4000-8000-00000000b001",
+            "seconds": 60,
+            "props": {
+              "travelers_lantern.demo": "{out}",
+              "travelers_lantern.demo.mp": "wear",
+              "travelers_lantern.demo.frames": "false",
+              "travelers_lantern.demo.mp.seconds": "60",
+              "travelers_lantern.demo.mp.players": "2",
+              "travelers_lantern.demo.free": "true"
+            }
+          },
+          {
+            "user": "LanternFriend",
+            "role": "watch",
+            "uuid": "5e1dcaa0-0000-4000-8000-00000000b002",
+            "seconds": 30,
+            "props": {
+              "travelers_lantern.demo": "{out}",
+              "travelers_lantern.demo.mp": "watch",
+              "travelers_lantern.demo.frames": "false",
+              "travelers_lantern.demo.mp.seconds": "30",
+              "travelers_lantern.demo.mp.players": "2",
+              "travelers_lantern.demo.free": "true"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "wait": "LanternCam joined the game",
+            "send": [
+              "travelerslantern free true",
+              "gamerule advance_time false",
+              "time set 18000",
+              "gamerule spawn_monsters false",
+              "gamerule spawn_mobs false",
+              "op LanternCam",
+              "gamemode survival LanternCam",
+              "tp LanternCam 0.5 -60 0.5 -90 0"
+            ]
+          },
+          {
+            "wait": "LanternFriend joined the game",
+            "timeout": 120,
+            "send": [
+              "tp LanternFriend 3.5 -60 -5.5 facing entity LanternCam"
+            ]
+          },
+          {
+            "client": "wear",
+            "wait": "lantern cell (-?\\d+) (-?\\d+) (-?\\d+) light_moved",
+            "timeout": 200,
+            "as": "cell"
+          },
+          {
+            "name": "server/world",
+            "test": "execute if block {cell1} {cell2} {cell3} minecraft:air"
+          },
+          {
+            "name": "server/no_fakes",
+            "send": [
+              "travelerslantern light"
+            ],
+            "expect": "0 light blocks shown to 0 players without the mod's own light, 2 players light them"
+          }
+        ]
+      },
+      "free_1201": {
+        "clients": [
+          {
+            "user": "LanternCam",
+            "role": "wear",
+            "uuid": "5e1dcaa0-0000-4000-8000-00000000b001",
+            "seconds": 60,
+            "props": {
+              "travelers_lantern.demo": "{out}",
+              "travelers_lantern.demo.mp": "wear",
+              "travelers_lantern.demo.frames": "false",
+              "travelers_lantern.demo.mp.seconds": "60",
+              "travelers_lantern.demo.mp.players": "2",
+              "travelers_lantern.demo.free": "true"
+            }
+          },
+          {
+            "user": "LanternFriend",
+            "role": "watch",
+            "uuid": "5e1dcaa0-0000-4000-8000-00000000b002",
+            "seconds": 30,
+            "props": {
+              "travelers_lantern.demo": "{out}",
+              "travelers_lantern.demo.mp": "watch",
+              "travelers_lantern.demo.frames": "false",
+              "travelers_lantern.demo.mp.seconds": "30",
+              "travelers_lantern.demo.mp.players": "2",
+              "travelers_lantern.demo.free": "true"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "wait": "LanternCam joined the game",
+            "send": [
+              "travelerslantern free true",
+              "gamerule advance_time false",
+              "time set 18000",
+              "gamerule spawn_monsters false",
+              "gamerule spawn_mobs false",
+              "op LanternCam",
+              "gamemode survival LanternCam",
+              "tp LanternCam 0.5 -60 0.5 -90 0"
+            ]
+          },
+          {
+            "wait": "LanternFriend joined the game",
+            "timeout": 120,
+            "send": [
+              "tp LanternFriend 3.5 -60 -5.5 facing entity LanternCam"
+            ]
+          },
+          {
+            "client": "wear",
+            "wait": "lantern cell (-?\\d+) (-?\\d+) (-?\\d+) light_moved",
+            "timeout": 200,
+            "as": "cell"
+          },
+          {
+            "name": "server/world",
+            "test": "execute if block {cell1} {cell2} {cell3} minecraft:air"
+          },
+          {
+            "name": "server/no_fakes",
+            "send": [
+              "travelerslantern light"
+            ],
+            "expect": "0 light blocks shown to 0 players without the mod's own light, 2 players light them"
+          }
+        ],
+        "mc": "1.20.1",
+        "loader": "forge"
       },
       "curios": {
         "mc": "26.3",

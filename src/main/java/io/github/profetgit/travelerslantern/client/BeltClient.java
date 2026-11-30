@@ -24,6 +24,8 @@ public final class BeltClient {
     private static boolean serverMod;
     /** The server keeps lanterns in an accessory slot (an older server with the mod doesn't, whatever else adds one). */
     private static boolean serverSlot;
+    /** The server gives everyone a lantern; with an empty accessory slot it hangs in the mod's own. */
+    private static boolean serverFree;
     private static boolean worldPass;
     /** The connection that was last told how this client lights lanterns, and what it was told. */
     private static Object told;
@@ -51,6 +53,7 @@ public final class BeltClient {
         var command = c == null ? null : c.getCommands().getRoot().getChild(TravelersLantern.COMMAND);
         serverMod = command != null;
         serverSlot = serverMod && command.getChild(TravelersLantern.SLOT_COMMAND) != null;
+        serverFree = serverMod && command.getChild(TravelersLantern.FREE_COMMAND) != null;
         LocalPlayer p = mc.player;
         while (Keys.TOGGLE.consumeClick()) {
             if (p == null || mc.gameMode == null) continue;
@@ -69,9 +72,12 @@ public final class BeltClient {
         DynamicLight.tick(mc);
     }
 
-    /** The key does nothing when the lantern is worn in an accessory slot the server fills (Curios). */
+    /**
+     * The key does nothing when the lantern is worn in an accessory slot the server fills (Curios), unless that slot is
+     * empty on a server that gives everyone a lantern: then the key takes the free one off and puts it back.
+     */
     public static boolean keyIdle(LocalPlayer p) {
-        return serverSlot && BeltAccessory.active(p);
+        return serverSlot && BeltAccessory.active(p) && (!serverFree || !BeltAccessory.get().worn(p).isEmpty());
     }
 
     /** Says once, the first time the idle key is pressed, where the lantern goes now. */
@@ -90,7 +96,7 @@ public final class BeltClient {
         if (a != null && a.has(e)) {
             ItemStack s = a.worn(e);
             // elsewhere an empty slot still leaves the server's belt or the client-only one below
-            if (!s.isEmpty() || serverSlot) return s;
+            if (!s.isEmpty() || serverSlot && !serverFree) return s;
         }
         if (!serverMod && e == mc.player) return VirtualBelt.lantern(mc.player);
         ItemStack s = BeltSlot.get(e);
@@ -99,6 +105,7 @@ public final class BeltClient {
 
     /** The lantern to draw: an accessory slot can show a cosmetic one, or be set to hidden. */
     public static ItemStack lookOf(LivingEntity e) {
+        if (!Config.get().showLantern) return ItemStack.EMPTY;
         BeltAccessory a = BeltAccessory.get();
         if (a != null) {
             ItemStack s = a.look(e);

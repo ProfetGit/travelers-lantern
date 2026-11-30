@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-11-30
+
+- New: "No item needed" (`freeLantern`, off by default). Everyone has a lantern on their belt without crafting or carrying one. It never turns into an item, and the key still takes it off and puts it back. Hold a soul or copper lantern while hanging to wear that one instead. In your own world use the settings screen; on a server set it in the server's config or with `/travelerslantern free true`.
+- New: "Show lantern" (`showLantern`, on by default). Off hides belt lanterns on your screen while their light stays, for mods that animate the player's body their own way.
+
 ## 0.3.0 — 2026-11-28
 
 - New: Curios support (NeoForge on 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1; Forge and NeoForge on 1.20.1). Wear any lantern in the Curios belt slot: it swings and lights up as before, others see it, the slot's eye toggle hides the model while the light stays, and Curios handles it when you die. Curios is optional.

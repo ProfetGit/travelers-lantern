@@ -10,7 +10,8 @@
     "common.MinecraftServerMixin",
     "common.PlayerBeltMixin",
     "common.PlayerListMixin",
-    "common.ServerEntityMixin"
+    "common.ServerEntityMixin",
+    "common.ServerPlayerMixin"
   ],
   "client": [
     "client.AvatarRenderStateMixin",

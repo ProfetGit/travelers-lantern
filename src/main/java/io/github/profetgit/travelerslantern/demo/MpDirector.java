@@ -25,6 +25,8 @@ final class MpDirector {
     static final int PLAYERS = Integer.getInteger("travelers_lantern.demo.mp.players", 1);
     /** The case runs with Curios on both sides. */
     static final boolean CURIOS = Boolean.getBoolean("travelers_lantern.demo.curios");
+    /** The server gives everyone a lantern (freeLantern): nobody carries one, before or after. */
+    static final boolean FREE = Boolean.getBoolean("travelers_lantern.demo.free");
     static int tick = -1, drawnAtStart, othersAtStart, startAt = -1;
     /** The script reads these lines to check the server's side. */
     static BlockPos lastLight;
@@ -69,13 +71,14 @@ final class MpDirector {
         }
         if (t == 10) {
             if (CURIOS) check(mc, "accessory", BeltClient.keyIdle(mc.player), "the lantern goes in the Curios belt slot, key idle");
-            toggle(mc);
+            if (!FREE) toggle(mc);
         }
         if (t == 40) {
             check(mc, "belt", !BeltClient.beltOf(mc.player).isEmpty(), "belt " + BeltClient.beltOf(mc.player) + ", server mod " + serverMod);
             int held = Lanterns.is(mc.player.getMainHandItem()) ? mc.player.getMainHandItem().getCount() : 0;
             // client-only: the whole stack left the hand (a shift-click); on a modded server one lantern went to the belt
-            check(mc, "hand", serverMod ? held == 1 : held == 0, held + " lanterns left in the hand");
+            if (FREE) check(mc, "no_item", carried(mc) == 0, carried(mc) + " lantern items carried with the belt on");
+            else check(mc, "hand", serverMod ? held == 1 : held == 0, held + " lanterns left in the hand");
             check(mc, "drawn", BeltLayer.drawnLocal > drawnAtStart, (BeltLayer.drawnLocal - drawnAtStart) + " draws");
             lightCheck(mc, serverMod, "light");
         }
@@ -91,12 +94,17 @@ final class MpDirector {
         if (t == 150) {
             check(mc, "off", BeltClient.beltOf(mc.player).isEmpty(), "belt " + BeltClient.beltOf(mc.player));
             ItemStack hand = mc.player.getMainHandItem();
-            check(mc, "back_in_hand", Lanterns.is(hand), "hand " + hand);
+            if (FREE) check(mc, "nothing_back", carried(mc) == 0, carried(mc) + " lantern items carried after taking it off");
+            else check(mc, "back_in_hand", Lanterns.is(hand), "hand " + hand);
             int lights = lightsNear(mc);
             check(mc, "dark", lights == 0, lights + " light blocks near the player");
             System.out.println("[bldemo] player at " + mc.player.blockPosition().toShortString());
         }
         if (t == 170) Director.finish();
+    }
+
+    static int carried(Minecraft mc) {
+        return Director.count(mc.player.getInventory().getNonEquipmentItems()) + (Lanterns.is(mc.player.getOffhandItem()) ? 1 : 0);
     }
 
     /** The key, or with the Curios slot (where the key is idle) the command that moves the lantern in and out of it. */

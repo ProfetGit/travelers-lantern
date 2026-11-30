@@ -12,7 +12,9 @@ import net.minecraft.network.chat.Component;
 /**
  * /travelerslantern hangs a lantern on your belt or takes it off (what the key does; it also works from a client without
  * the mod). /travelerslantern light [true|false] (operators) turns the light shown to players without the mod on or off.
- * /travelerslantern slot exists only where the lantern goes in an accessory slot.
+ * /travelerslantern free [true|false] (operators) gives everyone a lantern without an item, or stops doing so.
+ * /travelerslantern slot exists only where the lantern goes in an accessory slot, /travelerslantern unlocked only while
+ * everyone gets a lantern: the mod's client reads both from the command tree.
  * /travelerslantern client smooth|blocks is sent by the mod's client: whether it draws the lanterns' light itself.
  */
 public final class BeltCommand {
@@ -42,6 +44,22 @@ public final class BeltCommand {
                     ctx.getSource().sendSuccess(() -> Component.literal("Traveler's Lantern light turned " + (on ? "on" : "off")), true);
                     return 1;
                 })))
+            .then(Commands.literal("free").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(ctx -> {
+                    ctx.getSource().sendSuccess(() -> Component.literal("Traveler's Lantern free lantern is " + (Config.get().freeLantern ? "on" : "off")), false);
+                    return Config.get().freeLantern ? 1 : 0;
+                })
+                .then(Commands.argument("on", BoolArgumentType.bool()).executes(ctx -> {
+                    boolean on = BoolArgumentType.getBool(ctx, "on");
+                    Config.get().freeLantern = on;
+                    Config.save();
+                    ctx.getSource().sendSuccess(() -> Component.literal("Traveler's Lantern free lantern turned " + (on ? "on" : "off")), true);
+                    return 1;
+                })))
+            .then(Commands.literal(TravelersLantern.FREE_COMMAND).requires(source -> Config.get().freeLantern).executes(ctx -> {
+                ctx.getSource().sendSuccess(() -> Component.literal("Everyone has a belt lantern here"), false);
+                return 1;
+            }))
             .then(Commands.literal("client")
                 .then(Commands.literal("smooth").executes(ctx -> {
                     Lights.setSmooth(ctx.getSource().getPlayerOrException(), true);

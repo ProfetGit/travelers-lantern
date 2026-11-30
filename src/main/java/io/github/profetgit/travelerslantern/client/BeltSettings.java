@@ -41,7 +41,9 @@ public final class BeltSettings {
         m.onChange = Config::save;
         m.group(t("group.belt"),
             Setting.choice("leftSide", t("setting.leftSide"), t("setting.leftSide.desc"), new String[] {t("hip.left"), t("hip.right")},
-                () -> Config.get().leftSide ? 0 : 1, i -> Config.get().leftSide = i == 0, new Config().leftSide ? 0 : 1).preview("hip"));
+                () -> Config.get().leftSide ? 0 : 1, i -> Config.get().leftSide = i == 0, new Config().leftSide ? 0 : 1).preview("hip"),
+            bool("showLantern", c -> c.showLantern, (c, v) -> c.showLantern = v).preview("model"),
+            bool("freeLantern", c -> c.freeLantern, (c, v) -> c.freeLantern = v).preview("free"));
         m.group(t("group.sound"),
             bool("clinks", c -> c.clinks, (c, v) -> c.clinks = v).preview("clink"),
             range("clinkVolume", 0, 100, c -> c.clinkVolume, (c, v) -> c.clinkVolume = v).format(v -> v + "%").preview("clink"));
@@ -57,6 +59,8 @@ public final class BeltSettings {
         //? if >=26.3 {
         m.scene("hip", d -> new WalkScene(false))
             .scene("clink", d -> new WalkScene(true))
+            .scene("model", d -> new WalkScene(false).onlyWhile(c -> c.showLantern, "off.model", true))
+            .scene("free", d -> new WalkScene(false).onlyWhile(c -> c.freeLantern, "off.free", false))
             .scene("light", d -> new PoolScene(PoolScene.Show.LIGHT))
             .scene("daylight", d -> new PoolScene(PoolScene.Show.DAYLIGHT))
             .scene("smooth", d -> new PoolScene(PoolScene.Show.SMOOTH))

@@ -63,7 +63,7 @@ public final class Director {
     static final int G = -10;
     static final java.util.List<Float> stepLight = new java.util.ArrayList<>();
     /** Scenes played at midnight, where the lantern's light is at full strength. */
-    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios");
+    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free");
     /** Flicker: per tick, the biggest change of the lantern's light at fixed ground corners around the start spot. */
     static final java.util.List<Float> flicker = new java.util.ArrayList<>();
     static float[] flickerPrev;
@@ -215,6 +215,8 @@ public final class Director {
             case "mute" -> 120;
             case "colours" -> 66;
             case "settings" -> 70;
+            case "hidden" -> 80;
+            case "free" -> 220;
             //? if >=26.3 {
             case "previews" -> PreviewShots.length();
             // the last scene: it leaves the world and ends the run itself
@@ -226,6 +228,7 @@ public final class Director {
             case "death", "keep", "curios_death", "curios_keep" -> 90;
             case "curios" -> 190;
             case "curios_menu" -> 80;
+            case "curios_free" -> 110;
             default -> 60;
         };
     }
@@ -249,7 +252,8 @@ public final class Director {
             for (int z = -1; z <= 1; z += 2) cmd(mc, "fill -2 " + (G + 1) + " " + z + " 20 " + (G + 3) + " " + z + " minecraft:stone");
         }
         if ("crawl".equals(s)) cmd(mc, "fill -2 " + (G + 2) + " -1 20 " + (G + 2) + " 1 minecraft:stone");
-        if (s.startsWith("curios")) {
+        if ("hidden".equals(s) || "free".equals(s) || "curios_free".equals(s)) FreeScenes.start(mc, s);
+        if (s.startsWith("curios") && !"curios_free".equals(s)) {
             CuriosScenes.reset(mc);
             cmd(mc, "gamerule keep_inventory " + "curios_keep".equals(s), "kill @e[type=item]", "clear " + p, "give " + p + " lantern 2");
         }
@@ -367,7 +371,7 @@ public final class Director {
                     check("screen_opens", TravelersLantern.MOD_ID.equals(sel), "settings screen shows " + sel);
                     if (hub == null) break;
                     var all = hub.debugSelected().all();
-                    check("rows", all.size() == 7 && all.stream().noneMatch(r -> r.label.contains("travelers_lantern") || r.desc.contains("travelers_lantern") || r.desc.startsWith("Format error")),
+                    check("rows", all.size() == 9 && all.stream().noneMatch(r -> r.label.contains("travelers_lantern") || r.desc.contains("travelers_lantern") || r.desc.startsWith("Format error")),
                         all.size() + " rows: " + all.stream().map(r -> r.label).toList());
                 }
                 if (t == 36) still(mc, "screen");
@@ -409,6 +413,9 @@ public final class Director {
                 // before the respawned player can pick the drops up again (40-tick pickup delay)
                 if (t == 32 && s.equals("death")) onServer(mc, "dropped", sp -> droppedLanterns(sp) >= 2, sp -> droppedLanterns(sp) + " lanterns lying at the death spot (belt + hand)");
             }
+            case "hidden" -> FreeScenes.hidden(mc, t);
+            case "free" -> FreeScenes.free(mc, t);
+            case "curios_free" -> FreeScenes.curios(mc, t);
             case "curios" -> CuriosScenes.tick(mc, t);
             case "curios_menu" -> CuriosScenes.menuTick(mc, t);
             case "curios_death", "curios_keep" -> CuriosScenes.deathTick(mc, s, t);
@@ -560,6 +567,7 @@ public final class Director {
                 onServer(mc, "no_light", sp -> Lights.cellOf(sp.getUUID()) == null && lightsNear(sp) == 0, sp -> Lights.status());
             }
             case "curios_death", "curios_keep" -> CuriosScenes.deathEnd(mc, s);
+            case "hidden", "free", "curios_free" -> FreeScenes.end();
             case "keep" -> {
                 onServer(mc, "kept", sp -> Lanterns.is(io.github.profetgit.travelerslantern.BeltSlot.get(sp)), sp -> "respawned belt: " + io.github.profetgit.travelerslantern.BeltSlot.get(sp));
                 check("client_kept", !BeltClient.beltOf(mc.player).isEmpty(), "client sees " + BeltClient.beltOf(mc.player));

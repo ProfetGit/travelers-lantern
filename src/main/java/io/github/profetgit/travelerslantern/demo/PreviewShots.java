@@ -41,6 +41,10 @@ final class PreviewShots {
     private static void stills() {
         add("hip-left", "leftSide", "hip", () -> {}, 0, 600, 1900);
         add("hip-right", "leftSide", "hip", () -> Config.get().leftSide = false, 600);
+        add("model", "showLantern", "model", () -> {}, 600);
+        add("model-off", "showLantern", "model", () -> Config.get().showLantern = false, 600);
+        add("free", "freeLantern", "free", () -> Config.get().freeLantern = true, 600);
+        add("free-off", "freeLantern", "free", () -> {}, 600);
         add("clink", "clinks", "clink", () -> {}, 600, 1500, -1, 3200);
         add("clink-quiet", "clinkVolume", "clink", () -> Config.get().clinkVolume = 20, -1);
         add("clink-off", "clinks", "clink", () -> Config.get().clinks = false, -1);
@@ -64,6 +68,8 @@ final class PreviewShots {
     private static void reset() {
         Config c = Config.get();
         c.leftSide = true;
+        c.showLantern = true;
+        c.freeLantern = false;
         c.clinks = true;
         c.clinkVolume = 100;
         c.clientLight = true;
@@ -86,6 +92,8 @@ final class PreviewShots {
             Config c = Config.get();
             before = new Config();
             before.leftSide = c.leftSide;
+            before.showLantern = c.showLantern;
+            before.freeLantern = c.freeLantern;
             before.clinks = c.clinks;
             before.clinkVolume = c.clinkVolume;
             before.clientLight = c.clientLight;
@@ -102,6 +110,8 @@ final class PreviewShots {
                 Preview.debugTime = -1;
                 Config c = Config.get();
                 c.leftSide = before.leftSide;
+                c.showLantern = before.showLantern;
+                c.freeLantern = before.freeLantern;
                 c.clinks = before.clinks;
                 c.clinkVolume = before.clinkVolume;
                 c.clientLight = before.clientLight;

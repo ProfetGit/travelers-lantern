@@ -10,6 +10,8 @@ public final class TravelersLantern {
     public static final String COMMAND = "travelerslantern";
     /** A subcommand only a server that keeps lanterns in an accessory slot (Curios) lists: its clients leave the key alone. */
     public static final String SLOT_COMMAND = "slot";
+    /** A subcommand only a server that gives everyone a lantern (config freeLantern) lists. */
+    public static final String FREE_COMMAND = "unlocked";
     public static final Logger LOG = LoggerFactory.getLogger("Traveler's Lantern");
     private static String loader = "?";
 

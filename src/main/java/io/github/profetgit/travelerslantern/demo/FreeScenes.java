@@ -1,0 +1,172 @@
+package io.github.profetgit.travelerslantern.demo;
+
+import io.github.profetgit.travelerslantern.BeltAccessory;
+import io.github.profetgit.travelerslantern.BeltSlot;
+import io.github.profetgit.travelerslantern.Config;
+import io.github.profetgit.travelerslantern.Lanterns;
+import io.github.profetgit.travelerslantern.client.BeltClient;
+import io.github.profetgit.travelerslantern.client.BeltLayer;
+import io.github.profetgit.travelerslantern.client.DynamicLight;
+import io.github.profetgit.travelerslantern.client.Keys;
+import io.github.profetgit.travelerslantern.server.Belt;
+import io.github.profetgit.travelerslantern.server.FreeLantern;
+import java.util.Locale;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * Scenes "hidden" (showLantern off: no model, the light stays) and "free" (freeLantern: a lantern without an item, which
+ * must never turn into one: take off, die, take off and die, a real soul lantern over it, switching the option off).
+ */
+final class FreeScenes {
+    private static int drawn;
+
+    private FreeScenes() {
+    }
+
+    static void start(Minecraft mc, String s) {
+        String p = Director.name(mc);
+        Director.cmd(mc, "gamerule keep_inventory false", "kill @e[type=item]", "clear " + p);
+        server(mc, sp -> {
+            // before 1.20.5 the belt isn't an armor slot a command can clear
+            BeltSlot.set(sp, ItemStack.EMPTY);
+            sp.removeTag(FreeLantern.OFF);
+            sp.removeTag(FreeLantern.WORN);
+        });
+        if ("curios_free".equals(s)) CuriosScenes.reset(mc);
+        if ("hidden".equals(s)) Director.cmd(mc, "give " + p + " lantern 1");
+        else Config.get().freeLantern = true;
+    }
+
+    static void end() {
+        Config c = Config.get();
+        c.freeLantern = false;
+        c.showLantern = true;
+        Config.save();
+    }
+
+    static void hidden(Minecraft mc, int t) {
+        if (t == 2) key();
+        if (t == 20) Config.get().showLantern = false;
+        if (t == 24) drawn = BeltLayer.drawnLocal;
+        if (t == 50) {
+            float light = DynamicLight.at(mc.player.getX(), mc.player.getY() + 0.6, mc.player.getZ());
+            Director.check("not_drawn", BeltLayer.drawnLocal == drawn && !BeltClient.beltOf(mc.player).isEmpty(),
+                (BeltLayer.drawnLocal - drawn) + " draws while hidden, belt " + BeltClient.beltOf(mc.player));
+            Director.check("still_lit", light >= 12, String.format(Locale.ROOT, "light at the hidden lantern's wearer %.2f", light));
+            Director.still(mc, "hidden");
+        }
+        if (t == 55) {
+            Config.get().showLantern = true;
+            drawn = BeltLayer.drawnLocal;
+        }
+        if (t == 70) Director.check("drawn_again", BeltLayer.drawnLocal > drawn, (BeltLayer.drawnLocal - drawn) + " draws after showing it again");
+    }
+
+    static void free(Minecraft mc, int t) {
+        String p = Director.name(mc);
+        if (t == 2) drawn = BeltLayer.drawnLocal;
+        if (t == 15) {
+            expect(mc, "given", true, true, 0);
+            Director.check("client", !BeltClient.beltOf(mc.player).isEmpty() && BeltLayer.drawnLocal > drawn && DynamicLight.active(),
+                "client sees " + BeltClient.beltOf(mc.player) + ", " + (BeltLayer.drawnLocal - drawn) + " draws");
+            Director.still(mc, "free");
+        }
+        if (t == 17) key();
+        if (t == 30) expect(mc, "key_off", false, false, 0);
+        if (t == 32) key();
+        if (t == 45) expect(mc, "key_on", true, true, 0);
+        if (t == 47) Director.cmd(mc, "kill " + p);
+        if (t == 75) expect(mc, "death_no_drop", true, true, 0);
+        if (t == 77) key();
+        if (t == 90) Director.cmd(mc, "kill " + p);
+        if (t == 115) expect(mc, "off_survives_death", false, false, 0);
+        if (t == 117) Director.cmd(mc, "give " + p + " soul_lantern 1");
+        if (t == 125) key();
+        if (t == 138) {
+            expect(mc, "own_lantern", true, false, 0);
+            Director.onServer(mc, "own_soul", sp -> BeltSlot.get(sp).is(Items.SOUL_LANTERN), sp -> "belt " + BeltSlot.get(sp));
+        }
+        if (t == 140) key();
+        if (t == 153) expect(mc, "own_back", false, false, 1);
+        // hands empty again: the key brings the free one back
+        if (t == 155) Director.cmd(mc, "clear " + p);
+        if (t == 160) key();
+        if (t == 173) expect(mc, "free_again", true, true, 0);
+        if (t == 175) Director.cmd(mc, "travelerslantern free false");
+        if (t == 195) {
+            expect(mc, "switched_off", false, false, 0);
+            Director.check("client_gone", BeltClient.beltOf(mc.player).isEmpty(), "client belt " + BeltClient.beltOf(mc.player));
+        }
+        if (t == 197) Director.cmd(mc, "travelerslantern free true");
+        if (t == 212) expect(mc, "switched_on", true, true, 0);
+    }
+
+    /** With Curios: the free lantern stays out of the Curios slot, and a real one there replaces it. */
+    static void curios(Minecraft mc, int t) {
+        BeltAccessory a = BeltAccessory.get();
+        if (a == null) {
+            if (t == 5) Director.check("slot", false, "no accessory installed: run with the curios addon");
+            return;
+        }
+        if (t == 15) {
+            expect(mc, "given", true, true, 0);
+            slot(mc, "slot_empty", false);
+            Director.check("client", !BeltClient.beltOf(mc.player).isEmpty() && !BeltClient.keyIdle(mc.player),
+                "client sees " + BeltClient.beltOf(mc.player) + ", key idle " + BeltClient.keyIdle(mc.player));
+            Director.still(mc, "curios-free");
+        }
+        if (t == 17) key();
+        if (t == 30) expect(mc, "key_off", false, false, 0);
+        if (t == 32) key();
+        if (t == 45) expect(mc, "key_on", true, true, 0);
+        if (t == 47) server(mc, sp -> a.insert(sp, new ItemStack(Items.SOUL_LANTERN)));
+        if (t == 62) {
+            expect(mc, "real_replaces", true, false, 0);
+            slot(mc, "slot_full", true);
+            Director.check("key_idle", BeltClient.keyIdle(mc.player) && BeltClient.beltOf(mc.player).is(Items.SOUL_LANTERN),
+                "client sees " + BeltClient.beltOf(mc.player) + ", key idle " + BeltClient.keyIdle(mc.player));
+        }
+        if (t == 64) server(mc, a::take);
+        if (t == 80) {
+            expect(mc, "free_back", true, true, 0);
+            slot(mc, "slot_empty_again", false);
+        }
+        if (t == 82) Director.cmd(mc, "travelerslantern free false");
+        if (t == 100) {
+            expect(mc, "switched_off", false, false, 0);
+            Director.check("idle_again", BeltClient.keyIdle(mc.player) && BeltClient.beltOf(mc.player).isEmpty(),
+                "client sees " + BeltClient.beltOf(mc.player) + ", key idle " + BeltClient.keyIdle(mc.player));
+        }
+    }
+
+    private static void slot(Minecraft mc, String name, boolean full) {
+        Director.onServer(mc, name, sp -> !BeltAccessory.get().worn(sp).isEmpty() == full, sp -> "Curios belt slot: " + BeltAccessory.get().worn(sp));
+    }
+
+    private static void key() {
+        KeyMapping.click(Keys.TOGGLE.getDefaultKey());
+    }
+
+    /** The server's belt, whether it's the free one, and how many real lanterns exist (carried or lying around). */
+    private static void expect(Minecraft mc, String name, boolean worn, boolean free, int items) {
+        Director.onServer(mc, name, sp -> !Belt.get(sp).isEmpty() == worn && FreeLantern.worn(sp) == free && items(sp) == items,
+            sp -> "belt " + Belt.get(sp) + ", free " + FreeLantern.worn(sp) + ", " + items(sp) + " lantern items (want " + items + ")");
+    }
+
+    private static int items(ServerPlayer sp) {
+        int n = Director.droppedLanterns(sp);
+        for (var s : sp.getInventory().getNonEquipmentItems()) if (Lanterns.is(s)) n += s.getCount();
+        if (Lanterns.is(sp.getOffhandItem())) n += sp.getOffhandItem().getCount();
+        return n;
+    }
+
+    private static void server(Minecraft mc, java.util.function.Consumer<ServerPlayer> run) {
+        var s = mc.getSingleplayerServer();
+        var id = mc.player.getUUID();
+        s.execute(() -> run.accept(s.getPlayerList().getPlayer(id)));
+    }
+}
