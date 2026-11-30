@@ -7,15 +7,7 @@
 
 **Your light, hands free.** Hang a lantern on your belt with one key. It lights your way wherever you walk, swings as you move, and leaves both hands free for your pickaxe, sword or shield. For Minecraft 26.3, 26.2, 26.1.2, 1.21.11, 1.21.1 and 1.20.1 on Fabric, Quilt, NeoForge and Forge. It works on your client alone on any server, and with the mod on the server too, everyone sees each other's lanterns.
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/clips/hook.webp" alt="Press B: the lantern goes from your hand to your belt" width="49%">
-<img src="https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/clips/walk.webp" alt="The lantern swings as you walk and jump, and the light moves with you" width="49%">
-<img src="https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/clips/cave.webp" alt="Both hands free in a dark cave, the light comes along" width="49%">
-</p>
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/clips/compare.webp" alt="Vanilla vs Traveler's Lantern on the same night walk, shaders off" width="88%">
-</p>
+![Press B and the lantern goes on your belt, swings as you walk, lights a cave with both hands free, and compared with vanilla at night](https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/clips/showcase.webp)
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/desc/title-features.webp)
 
