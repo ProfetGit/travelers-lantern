@@ -538,9 +538,11 @@ public final class Director {
                 lightChecks(mc, "lit", false);
                 // walking on at night with the lantern swinging, then standing: the light around the player must not jump
                 flickerCheck("steady_light", 3);
-                if (present("net.caffeinemc.mods.sodium.client.model.light.smooth.SmoothLightPipeline")) {
-                    long q = io.github.profetgit.travelerslantern.client.SodiumLight.quads;
-                    check("sodium", q > 0, q + " quads lit through Sodium's pipeline");
+                if (present("net.caffeinemc.mods.sodium.client.model.light.smooth.SmoothLightPipeline")
+                        || present("me.jellysquid.mods.sodium.client.model.light.smooth.SmoothLightPipeline")
+                        || present("org.embeddedt.embeddium.impl.model.light.smooth.SmoothLightPipeline")) {
+                    long q = io.github.profetgit.travelerslantern.client.QuadLight.quads;
+                    check("sodium", q > 0, q + " quads lit through Sodium's or Embeddium's pipeline");
                 }
                 if (shadersOn()) {
                     check("iris", BeltClient.irisHeld > 0, BeltClient.irisHeld + " updates where the shader's off-hand light was the belt lantern");

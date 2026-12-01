@@ -37,7 +37,7 @@ The settings are in a screen (the golem button in the game menu, Mod Menu on Fab
 
 ![Compatibility](https://raw.githubusercontent.com/ProfetGit/travelers-lantern/main/docs/desc/title-compatibility.webp)
 
-- Works with Sodium, and with Iris shaders: shader packs see the belt lantern as a held light, with its own colour (amber, blue for a soul lantern, green for copper lanterns) for packs that use it.
+- Works with Sodium and Embeddium, and with Iris shaders: shader packs see the belt lantern as a held light, with its own colour (amber, blue for a soul lantern, green for copper lanterns) for packs that use it.
 - Works with Fresh Animations and its player animations: the lantern follows the animated hips.
 - Curios is optional. The mod gives players a belt slot if no other mod has.
 - Client and server are both optional: a client with the mod can join any server, and a client without it can join a server that has it.

@@ -143,6 +143,21 @@
       "jars": [
         "dev/demo/.work/curios/curios-*+{mc}.jar"
       ]
+    },
+    "embeddium": {
+      "jars": [
+        "dev/demo/.work/renderers/embeddium-*+mc{mc}.jar"
+      ]
+    },
+    "sodium": {
+      "jars": [
+        "dev/demo/.work/renderers/sodium-fabric-*+mc{mc}.jar"
+      ]
+    },
+    "sodium_neoforge": {
+      "jars": [
+        "dev/demo/.work/renderers/sodium-neoforge-*+mc{mc}.jar"
+      ]
     }
   },
   "tiers": {
@@ -157,6 +172,38 @@
     },
     "full": {
       "jobs": [
+        {
+          "mc": "1.20.1",
+          "loader": "forge",
+          "scenes": "hang,light,step", "smoke": "hang,light,step",
+          "addons": [
+            "embeddium"
+          ]
+        },
+        {
+          "mc": "1.21.1",
+          "loader": "neoforge",
+          "scenes": "hang,light,step", "smoke": "hang,light,step",
+          "addons": [
+            "embeddium"
+          ]
+        },
+        {
+          "mc": ["1.21.11", "1.21.1", "1.20.1"],
+          "loader": "fabric",
+          "scenes": "hang,light,step", "smoke": "hang,light,step",
+          "addons": [
+            "sodium"
+          ]
+        },
+        {
+          "mc": "1.21.1",
+          "loader": "neoforge",
+          "scenes": "hang,light,step", "smoke": "hang,light,step",
+          "addons": [
+            "sodium_neoforge"
+          ]
+        },
         {
           "mc": [
             "26.3",
@@ -242,6 +289,38 @@
     },
     "release": {
       "jobs": [
+        {
+          "mc": "1.20.1",
+          "loader": "forge",
+          "scenes": "hang,light,step", "smoke": "hang,light,step",
+          "addons": [
+            "embeddium"
+          ]
+        },
+        {
+          "mc": "1.21.1",
+          "loader": "neoforge",
+          "scenes": "hang,light,step", "smoke": "hang,light,step",
+          "addons": [
+            "embeddium"
+          ]
+        },
+        {
+          "mc": ["1.21.11", "1.21.1", "1.20.1"],
+          "loader": "fabric",
+          "scenes": "hang,light,step", "smoke": "hang,light,step",
+          "addons": [
+            "sodium"
+          ]
+        },
+        {
+          "mc": "1.21.1",
+          "loader": "neoforge",
+          "scenes": "hang,light,step", "smoke": "hang,light,step",
+          "addons": [
+            "sodium_neoforge"
+          ]
+        },
         {
           "mc": [
             "26.3",

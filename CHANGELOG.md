@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 — 2026-12-01
+
+- Fixed: with Embeddium (1.20.1 and 1.21.1) the lantern lit players and mobs but no blocks.
+- Fixed: the same with Sodium on Fabric 1.20.1 and on Fabric 1.21.x.
+
 ## 0.4.0 — 2026-11-30
 
 - New: "No item needed" (`freeLantern`, off by default). Everyone has a lantern on their belt without crafting or carrying one. It never turns into an item, and the key still takes it off and puts it back. Hold a soul or copper lantern while hanging to wear that one instead. In your own world use the settings screen; on a server set it in the server's config or with `/travelerslantern free true`.
