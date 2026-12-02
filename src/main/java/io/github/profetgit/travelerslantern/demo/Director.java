@@ -374,6 +374,15 @@ public final class Director {
                     check("rows", all.size() == 9 && all.stream().noneMatch(r -> r.label.contains("travelers_lantern") || r.desc.contains("travelers_lantern") || r.desc.startsWith("Format error")),
                         all.size() + " rows: " + all.stream().map(r -> r.label).toList());
                 }
+                if (t == 31) {
+                    String r;
+                    try {
+                        r = net.minecraft.locale.Language.getInstance().getOrDefault(null);
+                    } catch (Throwable e) {
+                        r = "threw " + e;
+                    }
+                    check("null_key", !String.valueOf(r).contains("startsWith"), "lookup of a null key gave " + r);
+                }
                 if (t == 36) still(mc, "screen");
                 if (t == 62) still(mc, "changed");
                 if (t == 38 && mc.gui.screen() instanceof io.github.profetgit.profetsettings.ProfetSettingsScreen hub) hub.debugRevealRow("clinks");
