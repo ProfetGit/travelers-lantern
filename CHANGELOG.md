@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 — 2026-12-02
+
+- Fixed: a crash on the world loading screen when another mod asks for a translation with no key (seen with Temperature Bands on NeoForge 1.21.1).
+
 ## 0.4.1 — 2026-12-01
 
 - Fixed: with Embeddium (1.20.1 and 1.21.1) the lantern lit players and mobs but no blocks.
