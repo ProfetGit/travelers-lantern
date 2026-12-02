@@ -51,6 +51,7 @@ public final class BeltCommand {
                 })
                 .then(Commands.argument("on", BoolArgumentType.bool()).executes(ctx -> {
                     boolean on = BoolArgumentType.getBool(ctx, "on");
+                    if (on && !Config.get().freeLantern) FreeLantern.offerAgain();
                     Config.get().freeLantern = on;
                     Config.save();
                     ctx.getSource().sendSuccess(() -> Component.literal("Traveler's Lantern free lantern turned " + (on ? "on" : "off")), true);

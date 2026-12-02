@@ -216,7 +216,7 @@ public final class Director {
             case "colours" -> 66;
             case "settings" -> 70;
             case "hidden" -> 80;
-            case "free" -> 220;
+            case "free" -> 255;
             //? if >=26.3 {
             case "previews" -> PreviewShots.length();
             // the last scene: it leaves the world and ends the run itself

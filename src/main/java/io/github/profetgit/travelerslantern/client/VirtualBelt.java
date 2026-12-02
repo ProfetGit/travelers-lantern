@@ -2,6 +2,7 @@ package io.github.profetgit.travelerslantern.client;
 
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
+import io.github.profetgit.travelerslantern.TravelersLantern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -60,7 +61,7 @@ public final class VirtualBelt {
             if (i >= 0 && i != p.getInventory().getSelectedSlot() && p.getMainHandItem().isEmpty()) {
                 mc.gameMode.handleContainerInput(menu, menuSlot(i), p.getInventory().getSelectedSlot(), ContainerInput.SWAP, p);
             }
-            feedback(p, false, "Lantern off your belt");
+            feedback(p, false, message("off", "Lantern off your belt"));
             return;
         }
         // hang: a held lantern leaves the hand for the inventory (a shift-click), then the belt shows it
@@ -73,11 +74,11 @@ public final class VirtualBelt {
         if (find(p).isEmpty()) {
             c.clientBelt = false;
             Config.save();
-            p.sendOverlayMessage(Component.literal(hasAny(p) ? "No room to move the lantern off your hand" : "No lantern in your inventory"));
+            p.sendOverlayMessage(hasAny(p) ? message("no_room", "No room to move the lantern off your hand") : message("empty", "No lantern in your inventory"));
             return;
         }
         Config.save();
-        feedback(p, true, "Lantern on your belt");
+        feedback(p, true, message("on", "Lantern on your belt"));
     }
 
     private static boolean hasAny(LocalPlayer p) {
@@ -85,9 +86,13 @@ public final class VirtualBelt {
         return Lanterns.is(p.getOffhandItem());
     }
 
-    private static void feedback(LocalPlayer p, boolean hang, String msg) {
+    private static Component message(String key, String english) {
+        return Component.translatableWithFallback(TravelersLantern.MOD_ID + ".msg." + key, english);
+    }
+
+    private static void feedback(LocalPlayer p, boolean hang, Component msg) {
         p.level().playLocalSound(p.getX(), p.getY() + 0.8, p.getZ(), hang ? SoundEvents.LANTERN_PLACE : SoundEvents.LANTERN_HIT,
             SoundSource.PLAYERS, 0.6F, hang ? 1.25F : 1.05F, false);
-        p.sendOverlayMessage(Component.literal(msg));
+        p.sendOverlayMessage(msg);
     }
 }

@@ -6,6 +6,7 @@ import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
 import io.github.profetgit.travelerslantern.client.BeltClient;
 import io.github.profetgit.travelerslantern.client.BeltLayer;
+import io.github.profetgit.travelerslantern.client.BeltSettings;
 import io.github.profetgit.travelerslantern.client.DynamicLight;
 import io.github.profetgit.travelerslantern.client.Keys;
 import io.github.profetgit.travelerslantern.server.Belt;
@@ -103,6 +104,14 @@ final class FreeScenes {
         }
         if (t == 197) Director.cmd(mc, "travelerslantern free true");
         if (t == 212) expect(mc, "switched_on", true, true, 0);
+        // taken off with the key, then the option switched off and on in the settings screen: the lantern comes back
+        if (t == 214) key();
+        if (t == 227) expect(mc, "key_off_again", false, false, 0);
+        if (t == 229) {
+            BeltSettings.setFree(false);
+            BeltSettings.setFree(true);
+        }
+        if (t == 244) expect(mc, "option_reoffers", true, true, 0);
     }
 
     /** With Curios: the free lantern stays out of the Curios slot, and a real one there replaces it. */

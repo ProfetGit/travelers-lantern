@@ -21,7 +21,24 @@ public final class FreeLantern {
     /** The player took their lantern off while freeLantern was on: no new one until they hang one again. */
     public static final String OFF = "travelers_lantern.off";
 
+    private static volatile boolean offerAgain;
+
     private FreeLantern() {
+    }
+
+    /** The option was just switched on: that brings the lantern back to players who had taken it off. */
+    public static void offerAgain() {
+        offerAgain = true;
+    }
+
+    static boolean takeOffer() {
+        boolean offer = offerAgain;
+        offerAgain = false;
+        return offer;
+    }
+
+    static void forgetTakeOff(ServerPlayer p) {
+        p.removeTag(OFF);
     }
 
     private static Set<String> tags(ServerPlayer p) {

@@ -5,6 +5,7 @@ import io.github.profetgit.profetsettings.ProfetSettings;
 import io.github.profetgit.profetsettings.Setting;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.TravelersLantern;
+import io.github.profetgit.travelerslantern.server.FreeLantern;
 //? if >=26.3 {
 import io.github.profetgit.travelerslantern.ui.PoolScene;
 import io.github.profetgit.travelerslantern.ui.WalkScene;
@@ -34,6 +35,12 @@ public final class BeltSettings {
             get.apply(new Config()));
     }
 
+    /** The "No item needed" row. */
+    public static void setFree(boolean on) {
+        if (on && !Config.get().freeLantern) FreeLantern.offerAgain();
+        Config.get().freeLantern = on;
+    }
+
     public static ModDef create() {
         ModDef m = new ModDef(TravelersLantern.MOD_ID, "Traveler's Lantern", "Lantern", ProfetSettings.modVersion(TravelersLantern.MOD_ID),
             t("tagline"), TravelersLantern.MOD_ID + ":icon.png")
@@ -43,7 +50,7 @@ public final class BeltSettings {
             Setting.choice("leftSide", t("setting.leftSide"), t("setting.leftSide.desc"), new String[] {t("hip.left"), t("hip.right")},
                 () -> Config.get().leftSide ? 0 : 1, i -> Config.get().leftSide = i == 0, new Config().leftSide ? 0 : 1).preview("hip"),
             bool("showLantern", c -> c.showLantern, (c, v) -> c.showLantern = v).preview("model"),
-            bool("freeLantern", c -> c.freeLantern, (c, v) -> c.freeLantern = v).preview("free"));
+            bool("freeLantern", c -> c.freeLantern, (c, v) -> setFree(v)).preview("free"));
         m.group(t("group.sound"),
             bool("clinks", c -> c.clinks, (c, v) -> c.clinks = v).preview("clink"),
             range("clinkVolume", 0, 100, c -> c.clinkVolume, (c, v) -> c.clinkVolume = v).format(v -> v + "%").preview("clink"));

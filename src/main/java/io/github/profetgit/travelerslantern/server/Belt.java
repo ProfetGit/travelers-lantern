@@ -5,6 +5,7 @@ import io.github.profetgit.travelerslantern.BeltAccessory;
 import io.github.profetgit.travelerslantern.BeltSlot;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
+import io.github.profetgit.travelerslantern.TravelersLantern;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +69,7 @@ public final class Belt {
     /** Hangs a lantern (the held one first) or takes the one on the belt off. Returns 1 when something changed. */
     public static int toggle(ServerPlayer p) {
         if (p.isSpectator()) {
-            say(p, "Spectators can't carry a lantern");
+            say(p, "spectator", "Spectators can't carry a lantern");
             return 0;
         }
         BeltAccessory a = BeltAccessory.get();
@@ -76,7 +77,7 @@ public final class Belt {
             FreeLantern.remove(p);
             FreeLantern.tookOff(p);
             sound(p, false);
-            say(p, "Lantern off your belt");
+            say(p, "off", "Lantern off your belt");
             sync(p);
             return 1;
         }
@@ -86,7 +87,7 @@ public final class Belt {
             if (!Lanterns.is(p.getMainHandItem()) && !Lanterns.is(p.getOffhandItem())) {
                 FreeLantern.give(p);
                 sound(p, true);
-                say(p, "Lantern on your belt");
+                say(p, "on", "Lantern on your belt");
                 sync(p);
                 return 1;
             }
@@ -95,25 +96,25 @@ public final class Belt {
         ItemStack on = BeltSlot.get(p);
         if (!on.isEmpty()) {
             if (!Lanterns.is(on)) {
-                say(p, "Something else is worn there");
+                say(p, "taken", "Something else is worn there");
                 return 0;
             }
             BeltSlot.set(p, ItemStack.EMPTY);
             giveBack(p, on);
             FreeLantern.tookOff(p);
             sound(p, false);
-            say(p, "Lantern off your belt");
+            say(p, "off", "Lantern off your belt");
             sync(p);
             return 1;
         }
         ItemStack src = find(p);
         if (src.isEmpty()) {
-            say(p, "No lantern to hang on your belt");
+            say(p, "none", "No lantern to hang on your belt");
             return 0;
         }
         BeltSlot.set(p, src.split(1));
         sound(p, true);
-        say(p, "Lantern on your belt");
+        say(p, "on", "Lantern on your belt");
         sync(p);
         return 1;
     }
@@ -123,22 +124,22 @@ public final class Belt {
         if (!a.worn(p).isEmpty()) {
             giveBack(p, a.take(p));
             FreeLantern.tookOff(p);
-            say(p, "Lantern off your belt");
+            say(p, "off", "Lantern off your belt");
             return 1;
         }
         ItemStack src = find(p);
         if (src.isEmpty()) {
-            say(p, "No lantern to hang on your belt");
+            say(p, "none", "No lantern to hang on your belt");
             return 0;
         }
         ItemStack one = src.copy();
         one.setCount(1);
         if (!a.insert(p, one)) {
-            say(p, "Something else is worn there");
+            say(p, "taken", "Something else is worn there");
             return 0;
         }
         src.shrink(1);
-        say(p, "Lantern on your belt");
+        say(p, "on", "Lantern on your belt");
         return 1;
     }
 
@@ -215,8 +216,8 @@ public final class Belt {
             SoundSource.PLAYERS, 0.6F, hang ? 1.25F : 1.05F);
     }
 
-    private static void say(ServerPlayer p, String msg) {
-        p.sendOverlayMessage(Component.literal(msg));
+    private static void say(ServerPlayer p, String key, String english) {
+        p.sendOverlayMessage(Component.translatableWithFallback(TravelersLantern.MOD_ID + ".msg." + key, english));
     }
 
     /** Sends the player's own belt to their client. */
@@ -238,7 +239,9 @@ public final class Belt {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) server.getCommands().sendCommands(p);
         }
         toldFree = free;
+        boolean offer = FreeLantern.takeOffer() && free;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (offer) FreeLantern.forgetTakeOff(p);
             FreeLantern.tick(p);
             if (a != null) accessoryTick(p, a);
             Sent s = SENT.get(p.getUUID());

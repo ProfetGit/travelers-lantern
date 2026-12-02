@@ -34,5 +34,12 @@
   "travelers_lantern.preview.off.daylight": "Soft daylight is off: full light",
   "travelers_lantern.preset.default": "Default",
   "travelers_lantern.preset.quiet": "Quiet",
-  "travelers_lantern.preset.performance": "Faster"
+  "travelers_lantern.preset.performance": "Faster",
+  "travelers_lantern.msg.off": "Lantern off your belt",
+  "travelers_lantern.msg.on": "Lantern on your belt",
+  "travelers_lantern.msg.spectator": "Spectators can't carry a lantern",
+  "travelers_lantern.msg.taken": "Something else is worn there",
+  "travelers_lantern.msg.none": "No lantern to hang on your belt",
+  "travelers_lantern.msg.no_room": "No room to move the lantern off your hand",
+  "travelers_lantern.msg.empty": "No lantern in your inventory"
 }
