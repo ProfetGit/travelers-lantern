@@ -13,6 +13,7 @@ public final class Lang {
     }
 
     public static String fallback(String key) {
-        return key.startsWith("key.travelers_lantern.") ? EN.get(key) : null;
+        // Other mods can ask for a null key (seen from Temperature Bands on the world loading screen).
+        return key != null && key.startsWith("key.travelers_lantern.") ? EN.get(key) : null;
     }
 }
