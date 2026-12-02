@@ -68,6 +68,7 @@
     "settings"
   ],
   "addons": {
+    "myskin": {"profile": {"26.3": "Fabric 26.3", "26.2": "DH 26.2"}, "packs": ["tl_my_skin.zip"]},
     "fa": {
       "profile": {
         "26.2": "DH 26.2",

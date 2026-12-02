@@ -1,0 +1,40 @@
+{
+  "name": "Traveler's Lantern",
+  "repo": "travelers-lantern",
+  "promo_page": "travelers_lantern",
+  "bisect": "Pp2BN",
+  "theme": {
+    "ink": "#0B0F22", "panel": "#1A2140", "panel_hi": "#2A3562", "panel_lo": "#11172E",
+    "headline": ["#FFF7D6", "#FFE88A", "#FFD45C", "#FFD45C", "#FFC048", "#FFA83A", "#FF9A2E", "#FF9A2E", "#E5851F", "#E5851F"]
+  },
+  "tags": {
+    "rows": [["FABRIC", "QUILT", "FORGE", "NEOFORGE"], ["1.20.1", "1.21.1", "1.21.11", "26.1.2", "26.2", "26.3"]],
+    "alt": "Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3."
+  },
+  "clips": [
+    {"id": "hero", "take": "media/Showcase/out/tl_hook/tl_hook.mp4", "start": 0.4, "end": 4.6, "crop": [1920, 1080, 0, 0],
+     "title": "PRESS B TO HANG IT", "sub": "BOTH HANDS STAY FREE", "alt": "Press B and the lantern hangs on your belt. Both hands stay free."},
+    {"id": "swing", "take": "media/Showcase/out/tl_walk/tl_walk.mp4", "start": 0.5, "end": 5.0, "crop": [1920, 1080, 0, 0],
+     "title": "IT REALLY SWINGS", "sub": "WALK, RUN, JUMP AND TURN", "alt": "The lantern swings on your hip as you walk, run, jump and turn."},
+    {"id": "cave", "take": "media/Showcase/out/tl_cave/tl_cave.mp4", "start": 0.4, "end": 4.8, "crop": [1920, 1080, 0, 0],
+     "title": "LIGHT THAT FOLLOWS YOU", "sub": "A SMOOTH GLOW IN THE DARK", "alt": "The light glides with you through a dark cave while you mine."}
+  ],
+  "strips": {
+    "facts": {"cols": [["ANY LANTERN", "SOUL AND COPPER TOO"], ["WORKS ON ANY SERVER", "NO SERVER MOD NEEDED"], ["CURIOS BELT SLOT", "OPTIONAL"]],
+              "alt": "Any lantern, soul and copper too. Works on any server, no server mod needed. Optional Curios belt slot."}
+  },
+  "settings": {
+    "shot": "settings-screen.png", "crop": [80, 70, 1840, 1006],
+    "title": "AND MORE TO SWITCH ON", "sub": "OPTIONAL: NO ITEM NEEDED, HIDE THE MODEL, SOFTER IN DAYLIGHT.",
+    "alt": "The settings screen, with more to switch on: no item needed, hide the model, softer in daylight."
+  },
+  "install": [
+    "**Install:** put the jar in the **mods** folder. No other mods needed. Works on your own, on any server.",
+    "Works with Sodium, Embeddium, Iris and Fresh Animations.",
+    "[Full guide]({github}/docs/guide.md)"
+  ],
+  "license": "Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling.",
+  "layout": ["tags", "clip:hero", "title:Features", "clip:swing", "clip:cave", "strip:facts",
+             "title:Settings", "settings", "install", "title:More from Profet", "promo",
+             "title:Support", "support", "title:License", "license", "divider"]
+}
