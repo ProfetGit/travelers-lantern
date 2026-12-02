@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3 — 2026-12-02
+
+- New: French translation. The shared buttons of the settings screen (Done, Cancel, Report bug) are still English.
+- Fixed: after taking the free lantern off with the key, switching "No item needed" off and on again did not give it back.
+
 ## 0.4.2 — 2026-12-02
 
 - Fixed: a crash on the world loading screen when another mod asks for a translation with no key (seen with Temperature Bands on NeoForge 1.21.1).
