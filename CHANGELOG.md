@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.8 — 2026-12-05
+
+- Fixed: the game no longer asks you to report other mods' crashes as Traveler's Lantern bugs (shared settings screen updated).
+
 ## 0.4.7 — 2026-12-04
 
 - Fixed: with Epic Fight (its own player model), the lantern fell behind your feet when you crouched. It now stays on the hip and follows the body. Minecraft 1.21.1 NeoForge and 1.20.1 Forge.
