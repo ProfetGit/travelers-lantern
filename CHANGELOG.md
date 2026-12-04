@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.7 — unreleased
+
+- Fixed: with Epic Fight (its own player model), the lantern fell behind your feet when you crouched. It now stays on the hip and follows the body. Minecraft 1.21.1 NeoForge and 1.20.1 Forge.
+
 ## 0.4.6 — unreleased
 
 - Fixed: picking a Quick setup button (Default, Quiet or Faster) switched "No item needed" off and "Show lantern" back on. Quick setup now leaves both as you set them.

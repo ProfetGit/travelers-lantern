@@ -36,6 +36,8 @@ public final class BeltLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 
     /** Test hooks: lanterns drawn on the local player and on other players so far. */
     public static int drawnLocal, drawnOthers;
+    // Test hook: the local player's hook height above the feet at its last draw, in blocks.
+    public static float hookY, hookX;
 
     public BeltLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
@@ -68,6 +70,7 @@ public final class BeltLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         Quaternionf q = Swing.orient(st.id, ExtraDraw.world(BeltClient.worldPass()), Swing.inBlocks(((BeltState) st).travelerslantern$root()), st.ageInTicks, bodyRot, st.x, st.y, st.z,
             hook, toWorld, boxes, LENGTH * st.scale, RADIUS, st.walkAnimationPos, st.walkAnimationSpeed, Emf.animated(m) ? 0.25F : 1F, side);
         ExtraDraw.drawn(hook, q, bodyRot);
+        if (net.minecraft.client.Minecraft.getInstance().player != null && st.id == net.minecraft.client.Minecraft.getInstance().player.getId()) { hookY = hook.m31(); hookX = hook.m30(); }
         ps.rotateAround(q, 0, 0, 0);
         // block space has +y up; the model's +y points down
         ps.rotateAround(Axis.XP.rotationDegrees(180), 0, 0, 0);
@@ -117,6 +120,8 @@ public final class BeltLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     static final float RADIUS = 3F / 16 * SCALE;
 
     public static int drawnLocal, drawnOthers;
+    // Test hook: the local player's hook height above the feet at its last draw, in blocks.
+    public static float hookY, hookX;
 
     // The pose the entity's render started from, set at LivingEntityRenderer.render HEAD.
     public static final Matrix4f ROOT = new Matrix4f();
@@ -154,6 +159,7 @@ public final class BeltLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         Quaternionf q = Swing.orient(p.getId(), ExtraDraw.world(BeltClient.worldPass()), Swing.inBlocks(ROOT), age, bodyRot, x, y, z,
             hook, toWorld, boxes, LENGTH * p.getScale(), RADIUS, limbSwing, limbSwingAmount, 1F, side);
         ExtraDraw.drawn(hook, q, bodyRot);
+        if (p == Minecraft.getInstance().player) { hookY = hook.m31(); hookX = hook.m30(); }
         ps.rotateAround(q, 0, 0, 0);
         ps.rotateAround(Axis.XP.rotationDegrees(180), 0, 0, 0);
         ps.scale(SCALE, SCALE, SCALE);

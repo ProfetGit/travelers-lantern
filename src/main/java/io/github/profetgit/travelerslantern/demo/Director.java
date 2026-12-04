@@ -203,6 +203,7 @@ public final class Director {
             "tp " + p + " 0.5 " + (G + 1) + " 0.5 -90 0");
         mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         mc.player.getInventory().setSelectedSlot(0);
+        EpicFightProbe.combatModel();
     }
 
     static int length(String s) {
@@ -338,8 +339,13 @@ public final class Director {
                 if (t == 85) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
             case "sneak" -> {
-                hold(o.keyShift, t < 70);
-                hold(o.keyUp, t > 10 && t < 60);
+                hold(o.keyShift, t > 8 && t < 70);
+                hold(o.keyUp, t > 14 && t < 60);
+                if (t == 6) EpicFightProbe.sample(mc, false);
+                if (t == 66) EpicFightProbe.sample(mc, true);
+                if (t == 6) still(mc, "stand");
+                if (t == 40) still(mc, "crouch_walk");
+                if (t == 66) still(mc, "crouch");
             }
             case "stop" -> hold(o.keyUp, t < 40);
             case "mute" -> {
@@ -534,7 +540,14 @@ public final class Director {
             case "turn" -> {
                 check("twist", maxTwist > 8 && maxTwist < 111, String.format(Locale.ROOT, "lantern lagged the turn by up to %.1f deg", maxTwist));
             }
-            case "sneak" -> check("drawn", drawn > 0, drawn + " lantern draws");
+            case "sneak" -> {
+                check("drawn", drawn > 0, drawn + " lantern draws");
+                // the player faces east (+x): on Epic Fight's kneeling body the hook stays at the hip (its idle stance turns
+                // the body about 30 deg, so up to 0.15 back is the body itself); the vanilla crouch pose put it 0.48 behind
+                if (EpicFightProbe.present()) check("ef_hip", Math.abs(EpicFightProbe.crouchX - EpicFightProbe.standX) < 0.25,
+                    String.format(Locale.ROOT, "Epic Fight crouch moved the hook %.2f forward, %.2f down", EpicFightProbe.crouchX - EpicFightProbe.standX,
+                        EpicFightProbe.standY - EpicFightProbe.crouchY));
+            }
             case "colours" -> {
                 if (!shadersOn()) {
                     check("colours", true, "no shader pack: skipped");

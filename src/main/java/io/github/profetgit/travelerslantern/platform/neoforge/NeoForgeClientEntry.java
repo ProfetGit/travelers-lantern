@@ -13,6 +13,16 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 public final class NeoForgeClientEntry {
     public NeoForgeClientEntry(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> ConfigHook.create(parent));
+        //? if >=1.21 <1.21.2 {
+        /^if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
+            try {
+                EpicFightBelt.install();
+            } catch (Throwable e) {
+                // an Epic Fight build without this API: its default (the lantern on its root joint) stays
+                TravelersLantern.LOG.warn("Traveler's Lantern: Epic Fight's layer API not found ({})", e.toString());
+            }
+        }
+        ^///?}
     }
 }
 *///?}

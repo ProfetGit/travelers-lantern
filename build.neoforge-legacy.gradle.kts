@@ -67,12 +67,18 @@ repositories {
         name = "TheIllusiveC4"
         content { includeGroup("top.theillusivec4.curios") }
     }
+    maven("https://api.modrinth.com/maven") {
+        name = "Modrinth"
+        content { includeGroup("maven.modrinth") }
+    }
 }
 
 dependencies {
     compileOnly(files(rootProject.layout.buildDirectory.dir("compat-stubs")).builtBy(rootProject.tasks.named("compatStubs")))
     // optional: the Curios belt slot (platform/neoforge/CuriosBelt); compile only, not shipped or required
     compileOnly("top.theillusivec4.curios:curios-neoforge:${property("deps.curios")}:api") { isTransitive = false }
+    // optional: Epic Fight's body for the lantern (platform/neoforge/EpicFightBelt); 1.21.1 only, compile only
+    if (mc == "1.21.1") compileOnly("maven.modrinth:epic-fight:21.17.3.1-mc1.21.1-neoforge") { isTransitive = false }
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

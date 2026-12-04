@@ -19,6 +19,14 @@ public final class ForgeEntry implements Platform {
     public ForgeEntry() {
         Platform.set(this);
         if (FMLEnvironment.dist == Dist.CLIENT) registerScreen();
+        if (FMLEnvironment.dist == Dist.CLIENT && ModList.get().isLoaded("epicfight")) {
+            try {
+                EpicFightBelt.install(FMLJavaModLoadingContext.get().getModEventBus());
+            } catch (Throwable e) {
+                // an Epic Fight build without this API: its default (the lantern on its root joint) stays
+                io.github.profetgit.travelerslantern.TravelersLantern.LOG.warn("Traveler's Lantern: Epic Fight's layer API not found ({})", e.toString());
+            }
+        }
         FMLJavaModLoadingContext.get().getModEventBus().addListener((FMLCommonSetupEvent event) -> {
             if (ModList.get().isLoaded("curios")) event.enqueueWork(CuriosBelt::install);
         });

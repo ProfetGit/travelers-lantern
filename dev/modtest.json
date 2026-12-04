@@ -162,7 +162,8 @@
       "jars": [
         "dev/demo/.work/renderers/sodium-neoforge-*+mc{mc}.jar"
       ]
-    }
+    },
+    "epicfight": {"jars": ["dev/demo/.work/epicfight/epic-fight-*-mc{mc}-*.jar"]}
   },
   "tiers": {
     "quick": {
