@@ -36,6 +36,7 @@
   "travelers_lantern.preset.quiet": "Silencieux",
   "travelers_lantern.preset.performance": "Rapide",
   "travelers_lantern.msg.off": "Lanterne retirée de la ceinture",
+  "travelers_lantern.msg.off_hint": "Votre lanterne de ceinture est retirée. Appuyez sur %s pour la raccrocher",
   "travelers_lantern.msg.on": "Lanterne accrochée à la ceinture",
   "travelers_lantern.msg.spectator": "Les spectateurs ne peuvent pas porter de lanterne",
   "travelers_lantern.msg.taken": "Autre chose est déjà porté à cet endroit",

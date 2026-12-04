@@ -94,6 +94,12 @@
     "files": "^BeltLayer\\.java$"
   },
   {
+    "regex": "submit\\(ps, c, light, st,",
+    "to": "render(ps, c, light, st,",
+    "when": "<1.21.9",
+    "files": "^BeltLayer\\.java$"
+  },
+  {
     "regex": "import net\\.minecraft\\.client\\.renderer\\.SubmitNodeCollector;",
     "to": "import net.minecraft.client.renderer.MultiBufferSource;",
     "when": "<1.21.9",

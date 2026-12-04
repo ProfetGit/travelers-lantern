@@ -38,12 +38,14 @@ public final class DynamicLight {
     static final float DIM = 0.45F, DIM_REACH = 0.8F, DARK_REACH = 1.15F, EASE = 0.7F;
     /** A lantern whose level drifted by more than this (adaptive light easing) has its light rebuilt. */
     static final float LEVEL_STEP = 0.25F;
-    /** Floats per source in `sources`: x, y, z, level, radius. */
-    static final int STRIDE = 5;
+    /** Floats per source in `sources`: x, y, z, level, radius, and the wearer's x and z (see atFace). */
+    static final int STRIDE = 7;
     /**
      * Faces: light arriving at this cosine to the normal (behind the plane) gives nothing, at this one all of it. The
      * facing test sees the lantern FACE_RAISE blocks higher than it hangs (the light is around the player, not at the
-     * hip), so the tops of ledges and floors above hip height still get light.
+     * hip), so the tops of ledges and floors above hip height still get light. It also sees it on the wearer's own
+     * axis, not where it swings: a lantern swings into the wall its wearer stands at, and from in there the wall's face
+     * counted as turned away, so the wall went dark and lit up again with every swing.
      */
     static final double FACE_BEHIND = -1.0, FACE_FRONT = 0.2, FACE_RAISE = 1.2;
     /** Easing time (seconds) of the light's height behind the lantern's. */
@@ -69,7 +71,7 @@ public final class DynamicLight {
     private static double clock;
     private static double lastAmbient = Double.NaN;
 
-    private record Lit(double x, double y, double z, float level, float radius) {
+    private record Lit(double x, double y, double z, float level, float radius, double wearerX, double wearerZ) {
     }
 
     private DynamicLight() {
@@ -121,7 +123,9 @@ public final class DynamicLight {
                 int base = Lanterns.light(belt);
                 if (base <= 0) continue;
                 Vec3 at = Swing.bobOf(p.getId());
+                Vec3 wearer = at == null ? null : Swing.wearerOf(p.getId());
                 if (at == null) at = estimate(p);
+                if (wearer == null) wearer = p.position();
                 // the light's height trails the lantern a little (LIFT seconds), so a jump or a step up eases the light
                 // over the new ground instead of snapping it; a teleport-sized move snaps
                 float hy = HEIGHT.getOrDefault(p.getId(), (float) at.y);
@@ -144,7 +148,7 @@ public final class DynamicLight {
                 if (was == null || Math.abs(was.level() - light) > LEVEL_STEP || sq(was.x() - at.x, was.y() - at.y, was.z() - at.z) > move * move) {
                     if (was != null) sections(was.x(), was.y(), was.z(), was.radius(), dirty);
                     sections(at.x, at.y, at.z, radius, dirty);
-                    seen.put(p.getId(), new Lit(at.x, at.y, at.z, light, radius));
+                    seen.put(p.getId(), new Lit(at.x, at.y, at.z, light, radius, wearer.x, wearer.z));
                 } else {
                     seen.put(p.getId(), was);
                 }
@@ -170,6 +174,8 @@ public final class DynamicLight {
             pack[i++] = (float) l.z();
             pack[i++] = l.level();
             pack[i++] = l.radius();
+            pack[i++] = (float) l.wearerX();
+            pack[i++] = (float) l.wearerZ();
         }
         sources = pack;
         on = pack.length > 0;
@@ -250,10 +256,11 @@ public final class DynamicLight {
     }
 
     /**
-     * Like at(), for a face (normal nx, ny, nz): a lantern behind the face's plane doesn't light it, so a wall's far side
+     * Like at(), for a face (normal nx, ny, nz): a wearer behind the face's plane doesn't light it, so a wall's far side
      * stays dark. The cut is a fade over the angle the light arrives at (its cosine to the normal, FACE_BEHIND to
      * FACE_FRONT), not a switch: with a hard cut the whole top of a ledge lit up in one frame when the lantern rose past it
-     * (jumping up a step). By the angle, light sweeps across a surface as the lantern rises, near spots first.
+     * (jumping up a step). By the angle, light sweeps across a surface as the lantern rises, near spots first. The
+     * brightness is by the distance to the lantern itself; only the angle is taken from the wearer's axis.
      */
     public static float atFace(double x, double y, double z, float nx, float ny, float nz) {
         float[] s = sources;
@@ -262,8 +269,8 @@ public final class DynamicLight {
             double dx = x - s[i], dy = y - s[i + 1], dz = z - s[i + 2];
             double d2 = dx * dx + dy * dy + dz * dz, r2 = s[i + 4] * s[i + 4];
             if (d2 >= r2) continue;
-            double ty = dy - FACE_RAISE;
-            double cos = -(dx * nx + ty * ny + dz * nz) / Math.sqrt(Math.max(dx * dx + ty * ty + dz * dz, 1e-4));
+            double fx = x - s[i + 5], ty = dy - FACE_RAISE, fz = z - s[i + 6];
+            double cos = -(fx * nx + ty * ny + fz * nz) / Math.sqrt(Math.max(fx * fx + ty * ty + fz * fz, 1e-4));
             double front = smooth((cos - FACE_BEHIND) / (FACE_FRONT - FACE_BEHIND));
             if (front <= 0) continue;
             best = Math.max(best, (float) (s[i + 3] * (1 - d2 / r2) * front));

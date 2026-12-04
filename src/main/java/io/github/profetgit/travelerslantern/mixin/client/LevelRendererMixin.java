@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The lantern swings only from the world's entity pass; other renders of a player reuse that frame's swing. */
+/** The lantern swings from the world's entity pass; other renders of a player show that swing (see Swing.orient). */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
     @Inject(method = "submitEntities", at = @At("HEAD"))
@@ -38,7 +38,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// The lantern swings only from the world's entity pass; other renders of a player reuse that frame's swing.
+// The lantern swings from the world's entity pass; other renders of a player show that swing (see Swing.orient).
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
     @Inject(method = "renderEntities", at = @At("HEAD"))
@@ -66,7 +66,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// The lantern swings only from the world's render; other renders of a player reuse that frame's swing.
+// The lantern swings from the world's render; other renders of a player show that swing (see Swing.orient).
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
     @Inject(method = "renderLevel", at = @At("HEAD"))
@@ -93,7 +93,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// The lantern swings only from the world's render; other renders of a player reuse that frame's swing.
+// The lantern swings from the world's render; other renders of a player show that swing (see Swing.orient).
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
     @Inject(method = "renderLevel", at = @At("HEAD"))

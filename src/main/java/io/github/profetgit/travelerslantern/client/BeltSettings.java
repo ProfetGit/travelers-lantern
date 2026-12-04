@@ -10,6 +10,10 @@ import io.github.profetgit.travelerslantern.server.FreeLantern;
 import io.github.profetgit.travelerslantern.ui.PoolScene;
 import io.github.profetgit.travelerslantern.ui.WalkScene;
 //?}
+import java.util.AbstractMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.minecraft.client.resources.language.I18n;
@@ -41,6 +45,22 @@ public final class BeltSettings {
         Config.get().freeLantern = on;
     }
 
+    /**
+     * A Quick setup preset that leaves "Show lantern" and "No item needed" as the player set them. The library reads a
+     * setting a preset doesn't list as its default, so the preset's values answer for these two with the current ones.
+     */
+    private static void preset(ModDef m, String name, Map<String, Object> changes) {
+        m.presets.add(new ModDef.Preset(name, new AbstractMap<>() {
+            @Override
+            public Set<Map.Entry<String, Object>> entrySet() {
+                Map<String, Object> now = new LinkedHashMap<>(changes);
+                now.put("showLantern", Config.get().showLantern);
+                now.put("freeLantern", Config.get().freeLantern);
+                return now.entrySet();
+            }
+        }));
+    }
+
     public static ModDef create() {
         ModDef m = new ModDef(TravelersLantern.MOD_ID, "Traveler's Lantern", "Lantern", ProfetSettings.modVersion(TravelersLantern.MOD_ID),
             t("tagline"), TravelersLantern.MOD_ID + ":icon.png")
@@ -60,9 +80,9 @@ public final class BeltSettings {
             bool("smoothLight", c -> c.smoothLight, (c, v) -> c.smoothLight = v).preview("smooth"),
             range("lightUpdatesPerSecond", 20, 60, c -> c.lightUpdatesPerSecond, (c, v) -> c.lightUpdatesPerSecond = v)
                 .format(v -> I18n.get(TravelersLantern.MOD_ID + ".per_second", v)).preview("smooth"));
-        m.preset(t("preset.default"));
-        m.preset(t("preset.quiet"), "clinks", false);
-        m.preset(t("preset.performance"), "smoothLight", false);
+        preset(m, t("preset.default"), Map.of());
+        preset(m, t("preset.quiet"), Map.of("clinks", false));
+        preset(m, t("preset.performance"), Map.of("smoothLight", false));
         //? if >=26.3 {
         m.scene("hip", d -> new WalkScene(false))
             .scene("clink", d -> new WalkScene(true))

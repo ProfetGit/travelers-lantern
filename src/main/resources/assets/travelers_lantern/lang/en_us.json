@@ -36,6 +36,7 @@
   "travelers_lantern.preset.quiet": "Quiet",
   "travelers_lantern.preset.performance": "Faster",
   "travelers_lantern.msg.off": "Lantern off your belt",
+  "travelers_lantern.msg.off_hint": "Your belt lantern is off. Press %s to hang it again",
   "travelers_lantern.msg.on": "Lantern on your belt",
   "travelers_lantern.msg.spectator": "Spectators can't carry a lantern",
   "travelers_lantern.msg.taken": "Something else is worn there",

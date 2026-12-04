@@ -1,6 +1,7 @@
 package io.github.profetgit.travelerslantern.client;
 
 import io.github.profetgit.travelerslantern.Config;
+import io.github.profetgit.travelerslantern.compat.Iris;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -77,8 +78,10 @@ public final class Swing {
     double lox, loy, loz;
     /** Stride phase (radians) and strength (0 to 1) at the last step, and where the hook was with the stride added. */
     double phase, stride, sx, sy, sz;
-    /** Frames when this swing was last drawn, and last stepped (drawn in the world pass). */
-    int seen, stepped = -1000;
+    /** Frames when this swing was last drawn, drawn in the world pass, and stepped. */
+    int seen, drawnInWorld = -1000, stepped = -1000;
+    /** Whether the last step took its pose from a world-pass draw. */
+    private boolean steppedInWorld;
     double lastClink = -10, impact;
     /** The settings preview's pendulum: no ground under it and no sound; a bump hard enough to clink is left in `bumped`. */
     private boolean preview;
@@ -86,7 +89,7 @@ public final class Swing {
     /** The rod as drawn: unit direction in world space, its twist, and the time it was last moved. */
     final Vector3f shown = new Vector3f(0, -1, 0);
     double shownTwist, shownT = -1;
-    /** The last rod direction in the hook's own frame, reused by passes that don't step (GUI, shadows). */
+    /** The rod as drawn in the hook frame of the draw being made. */
     final Vector3f local = new Vector3f(0, 1, 0);
     float twist;
 
@@ -111,8 +114,8 @@ public final class Swing {
     Quaternionf previewStep(double now, float bodyRotDeg, double ox, double oy, double oz, Matrix4fc hook, Matrix4fc toWorld, Box[] boxes,
                             float length, float radius, double walkPhase, double walkAmp, float side) {
         bumped = -1;
-        step(now, bodyRotDeg, ox, oy, oz, hook, toWorld, boxes, length, radius, walkPhase, walkAmp, side);
-        return new Quaternionf().rotationTo(0, 1, 0, local.x, local.y, local.z).rotateY(twist);
+        step(false, now, bodyRotDeg, ox, oy, oz, hook, toWorld, boxes, length, radius, walkPhase, walkAmp, side);
+        return rotation();
     }
 
     /** The strength (0 to 1) of a clink in the last preview step, or -1. */
@@ -131,14 +134,21 @@ public final class Swing {
     }
 
     /**
-     * The weight's world position for an entity whose swing moved in the last couple of frames, or null. Being drawn
-     * isn't enough: a shader pack's shadow pass draws you in first person too, but only the world pass moves the swing,
-     * and a frozen swing kept the light where you last were in third person.
+     * The weight's world position for an entity whose swing was stepped in the last couple of frames, or null. Being
+     * drawn isn't enough: a shader pack's shadow pass and a GUI preview draw you too without moving the swing, and a
+     * frozen swing kept the light where you last were in third person.
      */
     public static Vec3 bobOf(int entityId) {
         Swing s = ALL.get(entityId);
         if (s == null || s.t < 0 || frame - s.stepped > 2) return null;
         return new Vec3(s.bx, s.by, s.bz);
+    }
+
+    /** Where the wearer stood (its feet, as drawn) at the swing's last step, under the same condition as bobOf. */
+    public static Vec3 wearerOf(int entityId) {
+        Swing s = ALL.get(entityId);
+        if (s == null || s.t < 0 || frame - s.stepped > 2) return null;
+        return new Vec3(s.lox, s.loy, s.loz);
     }
 
     /** Test hook: weight xyz, hook xyz, lantern yaw, body yaw (degrees), twist (radians); null if not simulated. */
@@ -151,26 +161,51 @@ public final class Swing {
     }
 
     /**
-     * Steps the pendulum (world pass only) and returns the rotation that turns the hook frame's +y (down along the body)
-     * onto the rod, twist included.
+     * Returns the rotation that turns the hook frame's +y (down along the body) onto the rod, twist included. The
+     * pendulum is stepped by one draw a frame: the first in the world pass, or, when the world pass hasn't drawn this
+     * entity for a frame (another mod draws your body in first person), the first draw at world scale. Every other draw
+     * shows that same rod from its own hook. A shader pack's shadow pass never steps it: it draws you in plain first
+     * person too, where the swing rests (no clinks, the light stays at the hip).
      *
      * @param hook    hook frame to entity-relative world space (the camera taken out), in blocks
      * @param toWorld model space to entity-relative world space
+     * @param inWorld whether the draw is in blocks, as in the world, and not a GUI's pixels
      */
-    public static Quaternionf orient(int id, boolean world, float age, float bodyRotDeg, double ox, double oy, double oz,
+    public static Quaternionf orient(int id, boolean world, boolean inWorld, float age, float bodyRotDeg, double ox, double oy, double oz,
                                      Matrix4fc hook, Matrix4fc toWorld, Box[] boxes, float length, float radius,
                                      float walkPos, float walkSpeed, float hips, float side) {
         Swing s = ALL.computeIfAbsent(id, k -> new Swing());
         s.seen = frame;
-        if (world) {
-            s.step(age / 20.0, bodyRotDeg, ox, oy, oz, hook, toWorld, boxes, length, radius, walkPos * 0.6662, Math.min(1, walkSpeed) * hips, side);
+        // before 1.21 the shadow pass runs inside the world's render, so it would pass for a world draw
+        if (Iris.renderingShadows()) world = inWorld = false;
+        if (world) s.drawnInWorld = frame;
+        if (s.stepped != frame && (world || inWorld && frame - s.drawnInWorld > 1)) {
+            s.step(world, age / 20.0, bodyRotDeg, ox, oy, oz, hook, toWorld, boxes, length, radius, walkPos * 0.6662, Math.min(1, walkSpeed) * hips, side);
             s.stepped = frame;
         }
-        return new Quaternionf().rotationTo(0, 1, 0, s.local.x, s.local.y, s.local.z).rotateY(s.twist);
+        if (s.t >= 0) s.aim(hook, Math.toRadians(bodyRotDeg));
+        return s.rotation();
     }
 
-    private void step(double now, float bodyRotDeg, double ox, double oy, double oz, Matrix4fc hook, Matrix4fc toWorld,
+    /** Whether a render that started from this pose draws in blocks: a GUI's starts scaled up to pixels. */
+    public static boolean inBlocks(Matrix4fc root) {
+        return sq(root.m00(), root.m01(), root.m02()) < 4;
+    }
+
+    /** Puts the rod as drawn into a hook's frame, turned with the body this draw shows. */
+    private void aim(Matrix4fc hook, double body) {
+        Vector3f d = new Vector3f(shown).rotateY((float) wrap(bodyYaw - body));
+        new Matrix4f(hook).invert().transformDirection(d);
+        if (d.lengthSquared() > 1e-10) local.set(d.normalize());
+    }
+
+    private Quaternionf rotation() {
+        return new Quaternionf().rotationTo(0, 1, 0, local.x, local.y, local.z).rotateY(twist);
+    }
+
+    private void step(boolean world, double now, float bodyRotDeg, double ox, double oy, double oz, Matrix4fc hook, Matrix4fc toWorld,
                       Box[] boxes, float length, float radius, double walkPhase, double walkAmp, float side) {
+        if (now == t) return; // no time has passed: taking this draw's hook would count as a movement in the next step
         Vector3f h = hook.transformPosition(new Vector3f());
         double nx = ox + h.x, ny = oy + h.y, nz = oz + h.z;
         double body = Math.toRadians(bodyRotDeg);
@@ -200,6 +235,8 @@ public final class Swing {
             sy = ny;
             sz = nz;
         }
+        if (!jump && world != steppedInWorld) takeOver(nx - ox - (hx - lox), ny - oy - (hy - loy), nz - oz - (hz - loz), body, now3);
+        steppedInWorld = world;
         double ex = 0, ey = 0, ez = 0;
         if (dt > 0) {
             double rx = nx - ox - (hx - lox), ry = ny - oy - (hy - loy), rz = nz - oz - (hz - loz);
@@ -252,7 +289,7 @@ public final class Swing {
                 bz += vz;
                 rod(ax, ay, az, length);
                 for (int i = 0; i < boxes.length; i++) collide(boxes[i], cur[i], prev[i], cox, coy, coz, pox, poy, poz, hs, radius);
-                ground(radius, hs);
+                ground(ay, length, radius, hs);
                 rod(ax, ay, az, length);
                 hinge(ax, ay, az, length, hs);
                 // the lantern's yaw lags the body's (the hook turns it through a springy loop)
@@ -322,11 +359,35 @@ public final class Swing {
             }
             shownT = now;
         }
-        // the rod in the hook's own frame, for the renderer
-        Vector3f d = new Vector3f(shown);
-        new Matrix4f(hook).invert().transformDirection(d);
-        if (d.lengthSquared() > 1e-10) local.set(d.normalize());
+        aim(hook, body);
         twist = (float) shownTwist;
+    }
+
+    /**
+     * The other kind of draw takes the swing over, and its body may stand elsewhere: that is no movement, so everything
+     * that hangs from the hook goes to the new pose at once, without a kick from the body.
+     */
+    private void takeOver(double rx, double ry, double rz, double body, Matrix4f[] boxes) {
+        float turn = (float) wrap(bodyYaw - body);
+        Vector3f b = new Vector3f((float) (bx - hx), (float) (by - hy), (float) (bz - hz)).rotateY(turn);
+        Vector3f p = new Vector3f((float) (px - hx), (float) (py - hy), (float) (pz - hz)).rotateY(turn);
+        Vector3f s = new Vector3f((float) (sx - hx), (float) (sy - hy), (float) (sz - hz)).rotateY(turn);
+        hx += rx;
+        hy += ry;
+        hz += rz;
+        bx = hx + b.x;
+        by = hy + b.y;
+        bz = hz + b.z;
+        px = hx + p.x;
+        py = hy + p.y;
+        pz = hz + p.z;
+        sx = hx + s.x;
+        sy = hy + s.y;
+        sz = hz + s.z;
+        shown.rotateY(turn);
+        yaw -= turn;
+        bodyYaw = body;
+        lastBoxes = boxes;
     }
 
     /** Keeps the weight at rod length from the hook. */
@@ -430,7 +491,7 @@ public final class Swing {
     public static int groundHits;
 
     /** Keeps the weight above solid ground (a bed, the floor of a crawl space). */
-    private void ground(float radius, double hs) {
+    private void ground(double hookY, double length, float radius, double hs) {
         ClientLevel lv = level;
         if (lv == null || preview) return;
         BlockPos at = BlockPos.containing(bx, by - radius, bz);
@@ -440,6 +501,10 @@ public final class Swing {
         if (shape.isEmpty()) return;
         double top = at.getY() + shape.max(Direction.Axis.Y);
         if (by - radius >= top) return;
+        // a top the weight could only lie on with the rod past its hinge stop (a block standing beside the wearer, as
+        // high as the hip or higher) is that block's side, not ground: the lift and the hinge threw the weight to and
+        // fro every step, and its light with it
+        if (top + radius > hookY - Math.cos(MAX_SWING) * length) return;
         // a block with more block above it is a wall the weight swung into, not ground: lifting the weight onto its
         // top threw it up the wall and the rod pulled it back every step
         BlockPos above = at.above();

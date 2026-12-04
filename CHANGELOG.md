@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.6 — unreleased
+
+- Fixed: picking a Quick setup button (Default, Quiet or Faster) switched "No item needed" off and "Show lantern" back on. Quick setup now leaves both as you set them.
+- New: with "No item needed" on, if your lantern stays off because you took it off earlier, a short message when you join the world says which key hangs it again. It also tells you if something else is worn on the belt.
+- Fixed: the lantern jumping around on your hip when another mod draws your own body again, for example to show it in first person.
+- Fixed: with Sodium or Embeddium, the light on a wall flickered when the lantern swung into that wall.
+- Fixed: next to a single block (nothing on top of it) the lantern kept being thrown onto the block and pulled back, so its light flickered for as long as you stood there.
+
 ## 0.4.3 — 2026-12-02
 
 - New: French translation. The shared buttons of the settings screen (Done, Cancel, Report bug) are still English.

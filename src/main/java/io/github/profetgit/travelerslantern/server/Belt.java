@@ -49,6 +49,15 @@ public final class Belt {
     private record Worn(ServerPlayer player, net.minecraft.world.level.Level level, boolean on) {
     }
 
+    /** Per player whose client has the mod: ticks until the join hint; below zero once it has had its turn. */
+    private static final Map<UUID, Integer> JOINED = new HashMap<>();
+    /** The join hint waits out the loading screen, which would swallow the message. */
+    private static final int HINT_DELAY = 60;
+
+    /** Test hooks: join hints sent so far and the key of the last one. */
+    public static int hints;
+    public static String hint;
+
     /** Whether the command trees the players hold say that everyone gets a lantern. */
     private static Boolean toldFree;
 
@@ -239,19 +248,48 @@ public final class Belt {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) server.getCommands().sendCommands(p);
         }
         toldFree = free;
-        boolean offer = FreeLantern.takeOffer() && free;
+        // an option switched on from the main menu waits for the first tick that has someone to offer it to
+        boolean offer = !server.getPlayerList().getPlayers().isEmpty() && FreeLantern.takeOffer() && free;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (offer) FreeLantern.forgetTakeOff(p);
             FreeLantern.tick(p);
             if (a != null) accessoryTick(p, a);
+            Integer wait = JOINED.get(p.getUUID());
+            if (wait != null && wait >= 0 && p.isAlive()) {
+                JOINED.put(p.getUUID(), wait - 1);
+                if (wait == 0) joinHint(p);
+            }
             Sent s = SENT.get(p.getUUID());
             ItemStack cur = BeltSlot.get(p);
             if (s == null ? !cur.isEmpty() : s.player() != p || s.level() != p.level() || !ItemStack.matches(s.stack(), cur)) sync(p);
         }
     }
 
-    /** A client with the mod says so (/travelerslantern client ...): before 1.20.5 it gets the belts it missed. */
+    /** Once per join, with freeLantern on: why there is no lantern on this player's belt, if something keeps it off. */
+    private static void joinHint(ServerPlayer p) {
+        if (!Config.get().freeLantern || p.isSpectator()) return;
+        ItemStack own = BeltSlot.get(p);
+        if (!own.isEmpty() && get(p).isEmpty()) {
+            say(p, "taken", "Something else is worn there");
+            hinted("taken");
+        } else if (FreeLantern.takenOff(p) && FreeLantern.beltFree(p)) {
+            p.sendOverlayMessage(Component.translatableWithFallback(TravelersLantern.MOD_ID + ".msg.off_hint",
+                "Your belt lantern is off. Press %s to hang it again", Component.keybind("key." + TravelersLantern.MOD_ID + ".toggle")));
+            hinted("off_hint");
+        }
+    }
+
+    private static void hinted(String key) {
+        hints++;
+        hint = key;
+    }
+
+    /**
+     * A client with the mod says so (/travelerslantern client ...): it gets the join hint, and before 1.20.5 the belts it
+     * missed.
+     */
     public static void hello(ServerPlayer p) {
+        JOINED.putIfAbsent(p.getUUID(), HINT_DELAY);
         //? if <1.20.5 {
         /*BeltNet.hello(p);
         *///?}
@@ -263,6 +301,7 @@ public final class Belt {
         *///?}
         SENT.remove(p.getUUID());
         WORN.remove(p.getUUID());
+        JOINED.remove(p.getUUID());
     }
 
     public static void clear() {
@@ -271,6 +310,7 @@ public final class Belt {
         *///?}
         SENT.clear();
         WORN.clear();
+        JOINED.clear();
         toldFree = null;
     }
 

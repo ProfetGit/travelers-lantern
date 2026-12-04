@@ -37,6 +37,10 @@ public final class FreeLantern {
         return offer;
     }
 
+    static boolean takenOff(ServerPlayer p) {
+        return tags(p).contains(OFF);
+    }
+
     static void forgetTakeOff(ServerPlayer p) {
         p.removeTag(OFF);
     }

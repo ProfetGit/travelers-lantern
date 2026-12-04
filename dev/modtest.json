@@ -46,7 +46,9 @@
     "sneak",
     "dodge",
     "stop",
+    "extra",
     "wall",
+    "wall_light",
     "crawl",
     "mute",
     "settings",
@@ -59,6 +61,7 @@
     "hidden",
     "free",
     "colours",
+    "blocklight",
     "title"
   ],
   "smoke": [

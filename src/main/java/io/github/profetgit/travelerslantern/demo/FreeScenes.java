@@ -1,9 +1,11 @@
 package io.github.profetgit.travelerslantern.demo;
 
+import io.github.profetgit.profetsettings.ModDef;
 import io.github.profetgit.travelerslantern.BeltAccessory;
 import io.github.profetgit.travelerslantern.BeltSlot;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
+import io.github.profetgit.travelerslantern.TravelersLantern;
 import io.github.profetgit.travelerslantern.client.BeltClient;
 import io.github.profetgit.travelerslantern.client.BeltLayer;
 import io.github.profetgit.travelerslantern.client.BeltSettings;
@@ -11,6 +13,8 @@ import io.github.profetgit.travelerslantern.client.DynamicLight;
 import io.github.profetgit.travelerslantern.client.Keys;
 import io.github.profetgit.travelerslantern.server.Belt;
 import io.github.profetgit.travelerslantern.server.FreeLantern;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -24,11 +28,13 @@ import net.minecraft.world.item.Items;
  */
 final class FreeScenes {
     private static int drawn;
+    private static int hintsBefore;
 
     private FreeScenes() {
     }
 
     static void start(Minecraft mc, String s) {
+        hintsBefore = -1;
         String p = Director.name(mc);
         Director.cmd(mc, "gamerule keep_inventory false", "kill @e[type=item]", "clear " + p);
         server(mc, sp -> {
@@ -112,6 +118,61 @@ final class FreeScenes {
             BeltSettings.setFree(true);
         }
         if (t == 244) expect(mc, "option_reoffers", true, true, 0);
+        if (t == 246) presets();
+        // the join hint: leaving forgets the player, and the mod's client says hello again on joining
+        if (t == 248) key();
+        if (t == 261) rejoin(mc);
+        if (t == 340) hint(mc, "hint_off", 1, "off_hint");
+        if (t == 342) mc.player.connection.sendCommand(TravelersLantern.COMMAND + " client smooth");
+        if (t == 420) hint(mc, "hint_once", 1, "off_hint");
+        if (t == 422) {
+            server(mc, sp -> BeltSlot.set(sp, new ItemStack(Items.STICK)));
+            rejoin(mc);
+        }
+        if (t == 500) {
+            hint(mc, "hint_taken", 2, "taken");
+            server(mc, sp -> BeltSlot.set(sp, ItemStack.EMPTY));
+            Director.cmd(mc, "gamemode spectator " + p);
+        }
+        if (t == 505) rejoin(mc);
+        if (t == 585) {
+            hint(mc, "hint_not_spectator", 2, "taken");
+            Director.cmd(mc, "gamemode survival " + p, "travelerslantern free false");
+        }
+        if (t == 590) rejoin(mc);
+        if (t == 670) hint(mc, "hint_not_when_option_off", 2, "taken");
+    }
+
+    private static void rejoin(Minecraft mc) {
+        server(mc, sp -> {
+            Belt.forget(sp);
+            if (hintsBefore < 0) hintsBefore = Belt.hints;
+            // sent only now: the server may handle a packet before a task queued earlier
+            mc.execute(() -> mc.player.connection.sendCommand(TravelersLantern.COMMAND + " client smooth"));
+        });
+    }
+
+    private static void hint(Minecraft mc, String name, int count, String key) {
+        Director.onServer(mc, name, sp -> Belt.hints - hintsBefore == count && key.equals(Belt.hint),
+            sp -> (Belt.hints - hintsBefore) + " join hints (want " + count + "), the last " + Belt.hint);
+    }
+
+    /** Every Quick setup button, picked the way the settings screen picks it, leaves "Show lantern" and "No item needed" alone. */
+    private static void presets() {
+        ModDef m = BeltSettings.create();
+        Runnable restore = m.snapshot.get();
+        List<String> wrong = new ArrayList<>();
+        for (ModDef.Preset p : m.presets) {
+            BeltSettings.setFree(true);
+            Config.get().showLantern = false;
+            m.applyPreset(p);
+            if (!Config.get().freeLantern || Config.get().showLantern || m.currentPreset() == null) {
+                wrong.add(p.name() + ": free " + Config.get().freeLantern + ", shown " + Config.get().showLantern + ", current " + m.currentPreset());
+            }
+        }
+        restore.run();
+        Director.check("presets_keep", m.presets.size() == 3 && wrong.isEmpty(),
+            m.presets.size() + " presets picked with free on and the lantern hidden; changed: " + wrong);
     }
 
     /** With Curios: the free lantern stays out of the Curios slot, and a real one there replaces it. */

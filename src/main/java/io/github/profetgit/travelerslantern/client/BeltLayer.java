@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.compat.Emf;
+import io.github.profetgit.travelerslantern.demo.ExtraDraw;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -44,6 +45,10 @@ public final class BeltLayer extends RenderLayer<AvatarRenderState, PlayerModel>
     public void submit(PoseStack ps, SubmitNodeCollector c, int light, AvatarRenderState st, float yRot, float xRot) {
         BlockState lantern = ((BeltState) st).travelerslantern$lantern();
         if (lantern == null || st.isSpectator) return;
+        if (ExtraDraw.wraps(st.id)) {
+            ExtraDraw.run(ps, ((BeltState) st).travelerslantern$root(), () -> submit(ps, c, light, st, yRot, xRot));
+            return;
+        }
         PlayerModel m = getParentModel();
         boolean left = Config.get().leftSide;
         float side = left ? 1 : -1;
@@ -59,8 +64,10 @@ public final class BeltLayer extends RenderLayer<AvatarRenderState, PlayerModel>
             box(m, m.body, 0, 6, 0, 4, 6, 2, 0),
             box(m, left ? m.leftLeg : m.rightLeg, 0, 6, 0, 2, 6, 2, left ? 1 : -1)
         };
-        Quaternionf q = Swing.orient(st.id, BeltClient.worldPass(), st.ageInTicks, st.bodyRot, st.x, st.y, st.z,
+        float bodyRot = st.bodyRot + ExtraDraw.turn;
+        Quaternionf q = Swing.orient(st.id, ExtraDraw.world(BeltClient.worldPass()), Swing.inBlocks(((BeltState) st).travelerslantern$root()), st.ageInTicks, bodyRot, st.x, st.y, st.z,
             hook, toWorld, boxes, LENGTH * st.scale, RADIUS, st.walkAnimationPos, st.walkAnimationSpeed, Emf.animated(m) ? 0.25F : 1F, side);
+        ExtraDraw.drawn(hook, q, bodyRot);
         ps.rotateAround(q, 0, 0, 0);
         // block space has +y up; the model's +y points down
         ps.rotateAround(Axis.XP.rotationDegrees(180), 0, 0, 0);
@@ -86,6 +93,7 @@ public final class BeltLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 import com.mojang.math.Axis;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
+import io.github.profetgit.travelerslantern.demo.ExtraDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -122,6 +130,10 @@ public final class BeltLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
                        float limbSwingAmount, float partial, float age, float yaw, float pitch) {
         ItemStack belt = BeltClient.lookOf(p);
         if (belt.isEmpty() || p.isSpectator()) return;
+        if (ExtraDraw.wraps(p.getId())) {
+            ExtraDraw.run(ps, ROOT, () -> render(ps, c, light, p, limbSwing, limbSwingAmount, partial, age, yaw, pitch));
+            return;
+        }
         BlockState lantern = Lanterns.hanging(belt);
         PlayerModel<AbstractClientPlayer> m = getParentModel();
         boolean left = Config.get().leftSide;
@@ -138,8 +150,10 @@ public final class BeltLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             box(left ? m.leftLeg : m.rightLeg, 0, 6, 0, 2, 6, 2, left ? 1 : -1)
         };
         double x = Mth.lerp(partial, p.xOld, p.getX()), y = Mth.lerp(partial, p.yOld, p.getY()), z = Mth.lerp(partial, p.zOld, p.getZ());
-        Quaternionf q = Swing.orient(p.getId(), BeltClient.worldPass(), age, Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot), x, y, z,
+        float bodyRot = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot) + ExtraDraw.turn;
+        Quaternionf q = Swing.orient(p.getId(), ExtraDraw.world(BeltClient.worldPass()), Swing.inBlocks(ROOT), age, bodyRot, x, y, z,
             hook, toWorld, boxes, LENGTH * p.getScale(), RADIUS, limbSwing, limbSwingAmount, 1F, side);
+        ExtraDraw.drawn(hook, q, bodyRot);
         ps.rotateAround(q, 0, 0, 0);
         ps.rotateAround(Axis.XP.rotationDegrees(180), 0, 0, 0);
         ps.scale(SCALE, SCALE, SCALE);
