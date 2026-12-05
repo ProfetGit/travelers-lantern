@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class IndigoLightMixin {
     @Inject(method = "getLightmapCoordinates", at = @At("RETURN"), cancellable = true, require = 0, remap = false)
     private static void travelerslantern$dynamic(BlockAndLightGetter level, BlockState state, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-        if (!DynamicLight.active() || !(level instanceof ClientLevel || level instanceof RenderSectionRegion)) return;
+        if (!DynamicLight.active() || !(level instanceof ClientLevel || level instanceof RenderSectionRegion || io.github.profetgit.travelerslantern.Compat.worldView(level))) return;
         int packed = cir.getReturnValueI();
         int lit = DynamicLight.apply(packed, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         if (lit != packed) cir.setReturnValue(lit);
@@ -48,7 +48,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class IndigoLightMixin {
     @Inject(method = "getLightmapCoordinates", at = @At("RETURN"), cancellable = true, require = 0, remap = false)
     private static void travelerslantern$dynamic(BlockAndTintGetter level, BlockState state, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-        if (!DynamicLight.active() || !(level instanceof ClientLevel || level instanceof RenderSectionRegion)) return;
+        if (!DynamicLight.active() || !(level instanceof ClientLevel || level instanceof RenderSectionRegion || io.github.profetgit.travelerslantern.Compat.worldView(level))) return;
         int packed = cir.getReturnValueI();
         int lit = DynamicLight.apply(packed, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         if (lit != packed) cir.setReturnValue(lit);

@@ -63,7 +63,7 @@ public final class Director {
     static final int G = -10;
     static final java.util.List<Float> stepLight = new java.util.ArrayList<>();
     /** Scenes played at midnight, where the lantern's light is at full strength. */
-    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light");
+    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine");
     /** Flicker: per tick, the biggest change of the lantern's light at fixed ground corners around the start spot. */
     static final java.util.List<Float> flicker = new java.util.ArrayList<>();
     static float[] flickerPrev;
@@ -216,6 +216,7 @@ public final class Director {
             case "extra" -> 230;
             case "blocklight" -> 300;
             case "wall_light" -> WallLight.LENGTH;
+            case "mine" -> MineScene.LENGTH;
             case "mute" -> 120;
             case "colours" -> 66;
             case "settings" -> 70;
@@ -259,6 +260,7 @@ public final class Director {
         if ("extra".equals(s)) ExtraDraw.start();
         if ("blocklight".equals(s)) CaveScenes.start(mc);
         if ("wall_light".equals(s)) WallLight.start(mc);
+        if ("mine".equals(s)) MineScene.start(mc);
         if ("hidden".equals(s) || "free".equals(s) || "curios_free".equals(s)) FreeScenes.start(mc, s);
         if (s.startsWith("curios") && !"curios_free".equals(s)) {
             CuriosScenes.reset(mc);
@@ -437,6 +439,7 @@ public final class Director {
             case "extra" -> ExtraDraw.tick(mc, t);
             case "blocklight" -> CaveScenes.tick(mc, t);
             case "wall_light" -> WallLight.tick(mc, t);
+            case "mine" -> MineScene.tick(mc, t);
             case "hidden" -> FreeScenes.hidden(mc, t);
             case "free" -> FreeScenes.free(mc, t);
             case "curios_free" -> FreeScenes.curios(mc, t);
@@ -604,6 +607,7 @@ public final class Director {
             case "extra" -> ExtraDraw.end();
             case "blocklight" -> CaveScenes.end(mc);
             case "wall_light" -> WallLight.end(mc);
+            case "mine" -> MineScene.end(mc);
             case "keep" -> {
                 onServer(mc, "kept", sp -> Lanterns.is(io.github.profetgit.travelerslantern.BeltSlot.get(sp)), sp -> "respawned belt: " + io.github.profetgit.travelerslantern.BeltSlot.get(sp));
                 check("client_kept", !BeltClient.beltOf(mc.player).isEmpty(), "client sees " + BeltClient.beltOf(mc.player));

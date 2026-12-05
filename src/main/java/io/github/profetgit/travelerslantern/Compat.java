@@ -28,6 +28,18 @@ public final class Compat {
     }
 
     /** A full opaque cube: its light cell is dark in vanilla and stays so. */
+    private static final ClassValue<Boolean> WORLD_VIEWS = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return type.getName().startsWith("io.github.profetgit.snappyblocks.");
+        }
+    };
+
+    /** Another mod's view of the real world around a block it draws itself (Snappy Blocks' mined, shaking copy). */
+    public static boolean worldView(Object level) {
+        return level != null && WORLD_VIEWS.get(level.getClass());
+    }
+
     public static boolean solid(net.minecraft.world.level.block.state.BlockState state, Object level, net.minecraft.core.BlockPos pos) {
         //? if >=1.21.2 {
         return state.isSolidRender();

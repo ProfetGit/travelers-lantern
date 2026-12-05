@@ -49,6 +49,7 @@
     "extra",
     "wall",
     "wall_light",
+    "mine",
     "crawl",
     "mute",
     "settings",
@@ -150,6 +151,17 @@
     },
     "embeddium": {
       "jars": [
+        "dev/demo/.work/renderers/embeddium-*+mc{mc}.jar"
+      ]
+    },
+    "snappy": {
+      "jars": [
+        "../SnappyBlocks/versions/26.3-fabric/build/libs/snappy_blocks-0.0.86+26.3-fabric.jar"
+      ]
+    },
+    "snappy_forge": {
+      "jars": [
+        "../SnappyBlocks/forge-1.20.1/build/libs/snappy_blocks-0.0.84+1.20.1-forge.jar",
         "dev/demo/.work/renderers/embeddium-*+mc{mc}.jar"
       ]
     },
