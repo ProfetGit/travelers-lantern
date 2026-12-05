@@ -36,9 +36,13 @@ repositories {
     mavenCentral()
 }
 
+jarJar.enable()
+
 dependencies {
     compileOnly files('../build/compat-stubs')
     minecraft 'net.minecraftforge:forge:1.21.1-52.1.16'
+    compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.4.1'))
+    implementation(jarJar('io.github.llamalad7:mixinextras-forge:0.4.1')) { jarJar.ranged(it, '[0.4.1,)') }
 }
 
 def generated = file('../versions/1.21.1-fabric/build/generated/legacy/main/java')

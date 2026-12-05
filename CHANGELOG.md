@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.11 — 2026-12-05
+
+- Fixed: with Sodium Dynamic Lights also installed, the block you were mining with Snappy Blocks turned almost black at night. The lantern now lights it, and other single things such as block crumbs, with that mod too.
+
 ## 0.4.10 — 2026-12-05
 
 - Fixed: with Snappy Blocks, the floor and walls around the block you were mining turned darker while the lantern was on your belt.
