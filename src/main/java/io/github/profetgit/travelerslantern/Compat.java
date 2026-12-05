@@ -40,7 +40,40 @@ public final class Compat {
         return level != null && WORLD_VIEWS.get(level.getClass());
     }
 
+    /**
+     * A cell that stays dark: a full opaque block, unless Snappy Blocks has left it out of this chunk mesh to draw it as
+     * a moving copy. Then it is lit like the air it looks like, or the faces round it lose the lantern's light.
+     */
     public static boolean solid(net.minecraft.world.level.block.state.BlockState state, Object level, net.minecraft.core.BlockPos pos) {
+        return opaque(state, level, pos) && !leftOut(level, pos);
+    }
+
+    private static final ClassValue<java.util.Optional<java.lang.reflect.Method>> HIDES = new ClassValue<>() {
+        @Override
+        protected java.util.Optional<java.lang.reflect.Method> computeValue(Class<?> type) {
+            for (Class<?> i : type.getInterfaces()) {
+                if (!i.getName().equals("io.github.profetgit.snappyblocks.pop.HiddenRegion")) continue;
+                try {
+                    return java.util.Optional.of(i.getMethod("snappy_blocks$hides", long.class));
+                } catch (NoSuchMethodException changed) {
+                    break;
+                }
+            }
+            return java.util.Optional.empty();
+        }
+    };
+
+    private static boolean leftOut(Object level, net.minecraft.core.BlockPos pos) {
+        var hides = HIDES.get(level.getClass());
+        if (hides.isEmpty()) return false;
+        try {
+            return (Boolean) hides.get().invoke(level, pos.asLong());
+        } catch (ReflectiveOperationException changed) {
+            return false;
+        }
+    }
+
+    private static boolean opaque(net.minecraft.world.level.block.state.BlockState state, Object level, net.minecraft.core.BlockPos pos) {
         //? if >=1.21.2 {
         return state.isSolidRender();
         //?} else {

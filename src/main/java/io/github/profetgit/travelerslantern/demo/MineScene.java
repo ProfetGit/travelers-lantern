@@ -12,37 +12,94 @@ import net.minecraft.client.Minecraft;
  */
 final class MineScene {
     private static final int G = Director.G;
-    static final int LENGTH = 90;
+    static final int LENGTH = 110;
 
     private MineScene() {
     }
 
+    private static String var(String key, String def) {
+        String v = System.getProperty("travelers_lantern.demo." + key, "");
+        return v.isEmpty() ? def : v;
+    }
+
     static void start(Minecraft mc) {
-        Director.cmd(mc, "fill -6 " + G + " -6 12 " + (G + 6) + " 6 minecraft:stone hollow",
-            "fill 2 " + (G + 1) + " -1 2 " + (G + 3) + " 1 minecraft:stone");
-        mc.options.setCameraType(CameraType.FIRST_PERSON);
-        snappyStyle(System.getProperty("travelers_lantern.demo.snappy", "shake"));
+        String block = "minecraft:" + var("block", "dirt");
+        if ("day".equals(var("place", "cave"))) {
+            Director.cmd(mc, "time set 6000", "fill 2 " + (G + 1) + " 0 2 " + (G + 1) + " 0 " + block);
+        } else {
+            Director.cmd(mc, "fill -6 " + G + " -6 12 " + (G + 6) + " 6 minecraft:stone hollow",
+                "fill 2 " + (G + 1) + " -3 3 " + (G + 3) + " 2 " + block,
+                "fill -1 " + (G + 1) + " 2 1 " + (G + 3) + " 2 " + block);
+            if ("torch".equals(var("light", "none"))) Director.cmd(mc, "setblock -5 " + (G + 1) + " -5 minecraft:torch");
+        }
+        // slow enough that every still is taken while the block is still being mined
+        Director.cmd(mc, "tp @a 0.5 " + (G + 1) + " 0.5 -90 30", "effect give @a minecraft:mining_fatigue 100 0 true");
+        mc.options.setCameraType("third".equals(var("view", "first")) ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
+        snappyStyle(var("snappy", "shake"));
         grab(mc, true);
     }
 
+    private static final java.util.List<net.minecraft.client.particle.Particle> CRUMBS = new java.util.ArrayList<>();
+    private static final double[][] SPOTS = {{2.04, 1.75, -0.2}, {2.04, 1.75, 0.5}, {2.04, 1.75, 1.2}};
+
+    // crumbs held with their centre just inside the wall, half of each poking out
+    // "corner": the same under a ceiling that meets the wall: below it, in the corner cell, deeper in, and in the wall
+    private static final double[][] CORNER = {{1.5, 4.04, -0.4}, {2.04, 4.04, 0.3}, {1.5, 4.12, 1.0}, {2.06, 3.5, 0.5}};
+
+    private static void crumbs(Minecraft mc, int t) {
+        boolean corner = "corner".equals(var("crumbs", ""));
+        double[][] spots = corner ? CORNER : SPOTS;
+        if (corner) mc.player.setXRot(-35);
+        if (t == 2 && corner) Director.cmd(mc, "fill 1 " + (G + 4) + " -3 3 " + (G + 4) + " 2 minecraft:stone");
+        if (t == 10) {
+            CRUMBS.clear();
+            for (double[] s : spots) {
+                var p = crumb(mc, s[0], G + s[1], s[2], net.minecraft.core.BlockPos.containing(1.5, G + 3.5, s[2]));
+                p.scale(2.5f);
+                p.setLifetime(200);
+                CRUMBS.add(p);
+                mc.particleEngine.add(p);
+            }
+        }
+        for (int i = 0; i < CRUMBS.size(); i++) {
+            CRUMBS.get(i).setParticleSpeed(0, 0, 0);
+            CRUMBS.get(i).setPos(spots[i][0], G + spots[i][1], spots[i][2]);
+        }
+        if (t == 30 || t == 36 || t == 42) Director.still(mc, t == 30 ? "crumbs" : "crumbs_" + t);
+    }
+
+    // Snappy's own chip when it is there (centred in its box, the kind mining throws), else a vanilla crumb
+    private static net.minecraft.client.particle.TerrainParticle crumb(Minecraft mc, double x, double y, double z, net.minecraft.core.BlockPos from) {
+        var state = net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState();
+        try {
+            return (net.minecraft.client.particle.TerrainParticle) Class.forName("io.github.profetgit.snappyblocks.burst.Chip")
+                .getConstructors()[0].newInstance(mc.level, x, y, z, 0.0, 0.0, 0.0, state, from);
+        } catch (ReflectiveOperationException e) {
+            return new net.minecraft.client.particle.TerrainParticle(mc.level, x, y, z, 0, 0, 0, state, from);
+        }
+    }
+
     static void tick(Minecraft mc, int t) {
-        if (t == 3 && BeltClient.beltOf(mc.player).isEmpty()) KeyMapping.click(Keys.TOGGLE.getDefaultKey());
+        if (t == 3 && BeltClient.beltOf(mc.player).isEmpty() && !"off".equals(var("lantern", "on"))) KeyMapping.click(Keys.TOGGLE.getDefaultKey());
         if (t == 6) mc.player.getInventory().setSelectedSlot(4);
         mc.player.setYRot(-90);
         mc.player.setYHeadRot(-90);
-        mc.player.setXRot(18);
+        mc.player.setXRot(30);
+        if (!"false".equals(var("crumbs", "false"))) {
+            crumbs(mc, t);
+            return;
+        }
         if (t == 30) Director.still(mc, "before_mining");
         Director.hold(mc.options.keyAttack, t >= 35 && t < 85);
-        if (t == 60) Director.still(mc, "mining_a");
-        if (t == 66) Director.still(mc, "mining_b");
-        if (t == 72) Director.still(mc, "mining_c");
+        if (t >= 42 && t <= 78 && t % 4 == 2) Director.still(mc, "mining_" + t);
+        if (t == 105) Director.still(mc, "released");
     }
 
     static void end(Minecraft mc) {
         Director.hold(mc.options.keyAttack, false);
         grab(mc, false);
         mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        Director.cmd(mc, "fill -6 " + (G + 1) + " -6 12 " + (G + 6) + " 6 minecraft:air",
+        Director.cmd(mc, "effect clear @a", "fill -6 " + (G + 1) + " -6 12 " + (G + 6) + " 6 minecraft:air",
             "fill -6 " + G + " -6 12 " + G + " 6 minecraft:grass_block");
     }
 
@@ -52,6 +109,12 @@ final class MineScene {
             java.nio.file.Path f = java.nio.file.Path.of("config", "snappy_blocks.json");
             if (!java.nio.file.Files.exists(f)) return;
             String s = java.nio.file.Files.readString(f).replaceAll("\"pulseStyle\": \"[a-z]+\"", "\"pulseStyle\": \"" + style + "\"");
+            if (!var("cubes", "").isEmpty()) s = s.replaceAll("\"cubes\": [a-z]+", "\"cubes\": " + var("cubes", ""));
+            System.out.println("[bldemo] mine: snappy cubes " + s.contains("\"cubes\": true"));
+            if (!var("chips", "on").equals("on")) s = s.replaceAll("\"chips\": true", "\"chips\": false");
+            // exaggerated shake: whether the cracks ride on the block can't be missed
+            if (var("big", "off").equals("on")) s = s.replaceAll("\"twist.yaw\": [0-9.]+", "\"twist.yaw\": 35.0").replaceAll("\"twist.pitch\": [0-9.]+", "\"twist.pitch\": 25.0")
+                .replaceAll("\"twist.reach\": [0-9.]+", "\"twist.reach\": 0.15").replaceAll("\"twist.ticks\": [0-9.]+", "\"twist.ticks\": 8.0");
             java.nio.file.Files.writeString(f, s);
         } catch (java.io.IOException e) {
             System.out.println("[bldemo] mine: snappy config " + e);

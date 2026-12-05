@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.10 — 2026-12-05
+
+- Fixed: with Snappy Blocks, the floor and walls around the block you were mining turned darker while the lantern was on your belt.
+
 ## 0.4.9 — 2026-12-05
 
 - Fixed: with Snappy Blocks (shake or wobble mining style), the block you were mining turned black in the lantern's light. It is now lit like the blocks around it.

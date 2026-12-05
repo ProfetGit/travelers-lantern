@@ -13,7 +13,17 @@
     "travelers_lantern.tune.bounce": "{bounce}",
     "travelers_lantern.demo.smooth": "{smooth}",
     "travelers_lantern.demo.rate": "{rate}",
-    "travelers_lantern.demo.dense": "{dense}"
+    "travelers_lantern.demo.dense": "{dense}",
+    "travelers_lantern.demo.snappy": "{snappy}",
+    "travelers_lantern.demo.block": "{block}",
+    "travelers_lantern.demo.place": "{place}",
+    "travelers_lantern.demo.light": "{light}",
+    "travelers_lantern.demo.lantern": "{lantern}",
+    "travelers_lantern.demo.chips": "{chips}",
+    "travelers_lantern.demo.big": "{big}",
+    "travelers_lantern.demo.view": "{view}",
+    "travelers_lantern.demo.crumbs": "{crumbs}",
+    "travelers_lantern.demo.cubes": "{cubes}"
   },
   "defaults": {
     "frames": "false",
@@ -25,7 +35,17 @@
     "bounce": "0.15",
     "smooth": "",
     "rate": "",
-    "dense": ""
+    "dense": "",
+    "snappy": "",
+    "block": "",
+    "place": "",
+    "light": "",
+    "lantern": "",
+    "chips": "",
+    "big": "",
+    "view": "",
+    "crumbs": "",
+    "cubes": ""
   },
   "world": "dev/demo/.work/world-{mc}",
   "world_fallback": "dev/demo/.work/world-26.3",
@@ -81,7 +101,15 @@
     "settings"
   ],
   "addons": {
-    "myskin": {"profile": {"26.3": "Fabric 26.3", "26.2": "DH 26.2"}, "packs": ["tl_my_skin.zip"]},
+    "myskin": {
+      "profile": {
+        "26.3": "Fabric 26.3",
+        "26.2": "DH 26.2"
+      },
+      "packs": [
+        "tl_my_skin.zip"
+      ]
+    },
     "fa": {
       "profile": {
         "26.2": "DH 26.2",
@@ -170,7 +198,7 @@
     },
     "snappy_forge": {
       "jars": [
-        "../SnappyBlocks/forge-1.20.1/build/libs/snappy_blocks-0.0.84+1.20.1-forge.jar",
+        "../SnappyBlocks/forge-1.20.1/build/libs/snappy_blocks-0.0.88+1.20.1-forge.jar",
         "dev/demo/.work/renderers/embeddium-*+mc{mc}.jar"
       ]
     },
@@ -184,7 +212,11 @@
         "dev/demo/.work/renderers/sodium-neoforge-*+mc{mc}.jar"
       ]
     },
-    "epicfight": {"jars": ["dev/demo/.work/epicfight/epic-fight-*-mc{mc}-*.jar"]}
+    "epicfight": {
+      "jars": [
+        "dev/demo/.work/epicfight/epic-fight-*-mc{mc}-*.jar"
+      ]
+    }
   },
   "tiers": {
     "quick": {
