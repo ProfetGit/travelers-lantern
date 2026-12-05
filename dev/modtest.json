@@ -35,6 +35,15 @@
     "render_distance": 6
   },
   "log_errors": "Traveler's Lantern: .*(failed|cannot)",
+  "select": {
+    "scenes": {
+      "src/main/java/**/mixin/client/LightCoordsUtilMixin.java": ["hang", "light", "step", "blocklight", "wall_light", "mine", "colours"],
+      "src/main/java/**/mixin/client/compat/IndigoLightMixin.java": ["hang", "light", "step", "blocklight", "wall_light", "mine", "colours"],
+      "src/main/java/**/Compat.java": ["hang", "light", "step", "blocklight", "wall_light", "mine", "colours"],
+      "src/main/java/**/demo/MineScene.java": ["mine"],
+      "src/main/java/**/demo/Director.java": ["mine"]
+    }
+  },
   "scenes": [
     "hang",
     "idle",
