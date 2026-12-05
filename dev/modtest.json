@@ -13,7 +13,12 @@
     "travelers_lantern.tune.bounce": "{bounce}",
     "travelers_lantern.demo.smooth": "{smooth}",
     "travelers_lantern.demo.rate": "{rate}",
-    "travelers_lantern.demo.dense": "{dense}"
+    "travelers_lantern.demo.dense": "{dense}",
+    "travelers_lantern.demo.snappy": "{snappy}",
+    "travelers_lantern.demo.block": "{block}",
+    "travelers_lantern.demo.place": "{place}",
+    "travelers_lantern.demo.light": "{light}",
+    "travelers_lantern.demo.lantern": "{lantern}", "travelers_lantern.demo.chips": "{chips}", "travelers_lantern.demo.big": "{big}", "travelers_lantern.demo.view": "{view}"
   },
   "defaults": {
     "frames": "false",
@@ -25,7 +30,12 @@
     "bounce": "0.15",
     "smooth": "",
     "rate": "",
-    "dense": ""
+    "dense": "",
+    "snappy": "",
+    "block": "",
+    "place": "",
+    "light": "",
+    "lantern": "", "chips": "", "big": "", "view": ""
   },
   "world": "dev/demo/.work/world-{mc}",
   "world_fallback": "dev/demo/.work/world-26.3",
@@ -170,7 +180,7 @@
     },
     "snappy_forge": {
       "jars": [
-        "../SnappyBlocks/forge-1.20.1/build/libs/snappy_blocks-0.0.84+1.20.1-forge.jar",
+        "../SnappyBlocks/forge-1.20.1/build/libs/snappy_blocks-0.0.87+1.20.1-forge.jar",
         "dev/demo/.work/renderers/embeddium-*+mc{mc}.jar"
       ]
     },

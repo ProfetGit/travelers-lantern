@@ -721,7 +721,7 @@ public final class Director {
 
     /** Side-on follow camera (CameraMixin, after the game placed its third-person camera). */
     public static double[] camera(Entity e, float partial) {
-        if (!recording || e != Minecraft.getInstance().player) return null;
+        if (!recording || e != Minecraft.getInstance().player || "mine".equals(SCENES[scene])) return null;
         if ("fixed".equals(CAM)) {
             // still, above the walk's lantern side, looking down at the ground the light slides over
             double dx = 0, dy = -3.2, dz = 6.5;
