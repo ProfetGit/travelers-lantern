@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.13 — 2026-12-07
+
+- Fixed: turning the camera while standing still made the lantern swing hard (a quick look round, also with Epic Fight). The lantern now goes round with your body and only sways a little, settling in about half a second. Walking, stopping and jumping swing as before.
+- Fixed: on a server, the lantern's light went out while you stood in or climbed a ladder or vines, and flickered away in tight caves, flowing water and similar spots (for players whose game shows the light from the server). It now finds a free spot beside or above you.
+
 ## 0.4.11 — 2026-12-05
 
 - Fixed: with Sodium Dynamic Lights also installed, the block you were mining with Snappy Blocks turned almost black at night. The lantern now lights it, and other single things such as block crumbs, with that mod too.

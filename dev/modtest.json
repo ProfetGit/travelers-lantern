@@ -11,6 +11,7 @@
     "travelers_lantern.tune.carry": "{carry}",
     "travelers_lantern.tune.friction": "{friction}",
     "travelers_lantern.tune.bounce": "{bounce}",
+    "travelers_lantern.tune.turnKeep": "{turnKeep}",
     "travelers_lantern.demo.smooth": "{smooth}",
     "travelers_lantern.demo.rate": "{rate}",
     "travelers_lantern.demo.dense": "{dense}",
@@ -33,6 +34,7 @@
     "carry": "0.5",
     "friction": "0.5",
     "bounce": "0.15",
+    "turnKeep": "0.25",
     "smooth": "",
     "rate": "",
     "dense": "",
@@ -61,7 +63,11 @@
       "src/main/java/**/mixin/client/compat/IndigoLightMixin.java": ["hang", "light", "step", "blocklight", "wall_light", "mine", "colours"],
       "src/main/java/**/Compat.java": ["hang", "light", "step", "blocklight", "wall_light", "mine", "colours"],
       "src/main/java/**/demo/MineScene.java": ["mine"],
-      "src/main/java/**/demo/Director.java": ["mine"]
+      "src/main/java/**/demo/ClimbScene.java": ["climb"],
+      "src/main/java/**/demo/LookScene.java": ["look"],
+      "src/main/java/**/server/Lights.java": ["climb", "hang", "light"],
+      "src/main/java/**/client/Swing.java": ["hang", "idle", "walk", "sprint", "jump", "turn", "fp", "sneak", "dodge", "stop", "extra", "wall", "wall_light", "crawl", "look"],
+      "src/main/java/**/demo/Director.java": ["mine", "climb", "look"]
     }
   },
   "scenes": [
@@ -78,6 +84,8 @@
     "extra",
     "wall",
     "wall_light",
+    "climb",
+    "look",
     "mine",
     "crawl",
     "mute",

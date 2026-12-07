@@ -123,7 +123,11 @@ public final class Lights {
         *///?}
     }
 
-    /** The first usable cell of: the lantern's cell, the feet cell, the head cell; the current cell while it's one of them. */
+    /**
+     * The first usable cell of: the lantern's cell, the feet cell, the head cell; the current cell while it's one of them.
+     * With all three taken (a ladder, vines, a tight cave, flowing water), the usable cell nearest the lantern among those
+     * round and above the wearer; the current one stays while it is still one of them.
+     */
     private static BlockPos choose(ServerPlayer p, ServerLevel level, Cell current) {
         double yaw = Math.toRadians(p.yBodyRot);
         Vec3 lantern = p.position().add(Math.cos(yaw) * 0.3, p.getBbHeight() * 0.32, Math.sin(yaw) * 0.3);
@@ -132,7 +136,25 @@ public final class Lights {
             if (current != null && current.dim() == level.dimension() && current.pos() == pos.asLong() && usable(level, pos)) return pos;
         }
         for (BlockPos pos : tries) if (usable(level, pos)) return pos;
-        return null;
+        BlockPos feet = p.blockPosition();
+        int top = tries[2].getY() + 1;
+        if (current != null && current.dim() == level.dimension()) {
+            BlockPos old = BlockPos.of(current.pos());
+            if (Math.abs(old.getX() - feet.getX()) <= 1 && Math.abs(old.getZ() - feet.getZ()) <= 1 && old.getY() >= feet.getY() && old.getY() <= top
+                && usable(level, old)) return old;
+        }
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int y = feet.getY(); y <= top; y++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            m.set(feet.getX() + dx, y, feet.getZ() + dz);
+            double d = m.distToCenterSqr(lantern.x, lantern.y, lantern.z);
+            if (d < bestDist && usable(level, m)) {
+                bestDist = d;
+                best = m.immutable();
+            }
+        }
+        return best;
     }
 
     private static boolean usable(ServerLevel level, BlockPos pos) {

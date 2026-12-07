@@ -60,6 +60,11 @@ public final class Swing {
     static final double SHOW_TAU = Double.parseDouble(System.getProperty("travelers_lantern.tune.showTau", "0.03"));
     static final double SHOW_RATE = Math.toRadians(Double.parseDouble(System.getProperty("travelers_lantern.tune.showRate", "600")));
     static final double SHOW_TWIST_RATE = Math.toRadians(900);
+    /**
+     * Turning on the spot carries the hook round the body's axis. The weight goes with it, except for this share of the
+     * turn: the rest is a natural sway (1 swings as before, 0 hangs as if the lantern were part of the body).
+     */
+    static final double TURN_KEEP = Double.parseDouble(System.getProperty("travelers_lantern.tune.turnKeep", "0.25"));
 
     /** Test hooks: bumps hard enough to clink, and clinks actually played. */
     public static int impacts, clinksPlayed;
@@ -250,6 +255,10 @@ public final class Swing {
             int n = Math.min(60, (int) Math.ceil(dt / STEP));
             double hs = dt / n, damp = Math.exp(-DAMP * hs), g = GRAVITY * hs * hs;
             double lastBody = bodyYaw, dBody = wrap(body - lastBody);
+            // how far the hook went round the body's axis: the body's turn and, in a pose pack, the torso's own
+            double fromX = hx - lox, fromZ = hz - loz, toX = nx - ox, toZ = nz - oz;
+            double hookTurn = fromX * fromX + fromZ * fromZ > 0.0064 && toX * toX + toZ * toZ > 0.0064
+                ? wrap(Math.atan2(toZ, toX) - Math.atan2(fromZ, fromX)) : dBody;
             impact = 0;
             Matrix4f[] before = lastBoxes, cur = new Matrix4f[boxes.length];
             for (int i = 0; i < boxes.length; i++) cur[i] = new Matrix4f(before[i]);
@@ -261,6 +270,7 @@ public final class Swing {
                 double ax = hx + (nx - ex - hx) * f, ay = hy + (ny - ey - hy) * f, az = hz + (nz - ez - hz) * f;
                 // the hips' stride motion, in the body's frame: forward with this side's leg, down at footfalls, sideways
                 double ph = phase + dPhase * f, amp = stride + (walkAmp - stride) * f, yw = lastBody + dBody * f;
+                double hookX = ax, hookZ = az;
                 double surge = HIP_SURGE * amp * Math.cos(ph) * side, dip = HIP_DIP * amp * (Math.cos(2 * ph) - 1) / 2;
                 double sway = HIP_SWAY * amp * Math.sin(ph);
                 ax += -Math.sin(yw) * surge + Math.cos(yw) * sway;
@@ -278,6 +288,14 @@ public final class Swing {
                 cox = lox + (ox - lox) * f;
                 coy = loy + (oy - loy) * f;
                 coz = loz + (oz - loz) * f;
+
+                // the weight rides the hook round the body's axis when the body turns, all but TURN_KEEP of it
+                double turn = (1 - TURN_KEEP) * hookTurn / n, tx = hookX - cox, tz = hookZ - coz;
+                double dx = tx * (Math.cos(turn) - 1) - tz * Math.sin(turn), dz = tx * Math.sin(turn) + tz * (Math.cos(turn) - 1);
+                bx += dx;
+                px += dx;
+                bz += dz;
+                pz += dz;
 
                 // the swing (speed relative to the hook) is damped, not the speed the lantern shares with its wearer
                 double vx = hvx + (bx - px - hvx) * damp, vy = hvy + (by - py - hvy) * damp, vz = hvz + (bz - pz - hvz) * damp;
