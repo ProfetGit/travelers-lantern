@@ -22,6 +22,8 @@
     "client.ClientLanguageMixin",
     "client.ClientLevelMixin",
     "client.GuiGraphicsAccessor",
+    "client.KeyMappingAccessor",
+    "client.EntityRenderDispatcherMixin",
     "client.EntityRendererMixin",
     "client.LevelRendererMixin",
     "client.LightCoordsUtilMixin",

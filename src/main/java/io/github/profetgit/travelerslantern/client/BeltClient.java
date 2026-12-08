@@ -5,6 +5,7 @@ import io.github.profetgit.travelerslantern.BeltAccessory;
 import io.github.profetgit.travelerslantern.BeltSlot;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
+import io.github.profetgit.travelerslantern.Unlit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
@@ -26,6 +27,8 @@ public final class BeltClient {
     private static boolean serverSlot;
     /** The server gives everyone a lantern; with an empty accessory slot it hangs in the mod's own. */
     private static boolean serverFree;
+    /** The server keeps whether a lantern is put out; elsewhere only this client's own can be, for itself. */
+    private static boolean serverFlame;
     private static boolean worldPass;
     /** The connection that was last told how this client lights lanterns, and what it was told. */
     private static Object told;
@@ -54,7 +57,13 @@ public final class BeltClient {
         serverMod = command != null;
         serverSlot = serverMod && command.getChild(TravelersLantern.SLOT_COMMAND) != null;
         serverFree = serverMod && command.getChild(TravelersLantern.FREE_COMMAND) != null;
+        serverFlame = serverMod && command.getChild(TravelersLantern.FLAME_COMMAND) != null;
         LocalPlayer p = mc.player;
+        while (Keys.FLAME.consumeClick()) {
+            if (p == null) continue;
+            if (serverFlame) c.sendCommand(TravelersLantern.COMMAND + " " + TravelersLantern.FLAME_COMMAND);
+            else VirtualBelt.toggleFlame(p);
+        }
         while (Keys.TOGGLE.consumeClick()) {
             if (p == null || mc.gameMode == null) continue;
             if (keyIdle(p)) hintSlot(p);
@@ -101,6 +110,13 @@ public final class BeltClient {
         if (!serverMod && e == mc.player) return VirtualBelt.lantern(mc.player);
         ItemStack s = BeltSlot.get(e);
         return Lanterns.is(s) ? s : ItemStack.EMPTY;
+    }
+
+    /** This entity's belt lantern is put out: it hangs there and gives no light. */
+    public static boolean unlit(LivingEntity e) {
+        if (!Unlit.SUPPORTED) return false;
+        if (serverFlame) return Unlit.marked(e);
+        return Config.get().clientUnlit && e == Minecraft.getInstance().player;
     }
 
     /** The lantern to draw: an accessory slot can show a cosmetic one, or be set to hidden. */

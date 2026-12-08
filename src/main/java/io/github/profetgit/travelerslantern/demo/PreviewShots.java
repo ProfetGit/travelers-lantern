@@ -41,6 +41,8 @@ final class PreviewShots {
     private static void stills() {
         add("hip-left", "leftSide", "hip", () -> {}, 0, 600, 1900);
         add("hip-right", "leftSide", "hip", () -> Config.get().leftSide = false, 600);
+        add("size-small", "size", "hip", () -> Config.get().size = 50, 600);
+        add("size-big", "size", "hip", () -> Config.get().size = 200, 600);
         add("model", "showLantern", "model", () -> {}, 600);
         add("model-off", "showLantern", "model", () -> Config.get().showLantern = false, 600);
         add("free", "freeLantern", "free", () -> Config.get().freeLantern = true, 600);
@@ -68,6 +70,7 @@ final class PreviewShots {
     private static void reset() {
         Config c = Config.get();
         c.leftSide = true;
+        c.size = 100;
         c.showLantern = true;
         c.freeLantern = false;
         c.clinks = true;
@@ -92,7 +95,8 @@ final class PreviewShots {
             Config c = Config.get();
             before = new Config();
             before.leftSide = c.leftSide;
-            before.showLantern = c.showLantern;
+            before.size = c.size;
+                before.showLantern = c.showLantern;
             before.freeLantern = c.freeLantern;
             before.clinks = c.clinks;
             before.clinkVolume = c.clinkVolume;
@@ -110,6 +114,7 @@ final class PreviewShots {
                 Preview.debugTime = -1;
                 Config c = Config.get();
                 c.leftSide = before.leftSide;
+                c.size = before.size;
                 c.showLantern = before.showLantern;
                 c.freeLantern = before.freeLantern;
                 c.clinks = before.clinks;
@@ -133,7 +138,7 @@ final class PreviewShots {
             hub.debugRevealRow(s.key());
         }
         if (at == 2) {
-            int[] p = hub.debugPoint(s.key(), s.key().equals("clinkVolume") || s.key().equals("lightUpdatesPerSecond") ? 0.5F : -1F);
+            int[] p = hub.debugPoint(s.key(), s.key().equals("size") || s.key().equals("clinkVolume") || s.key().equals("lightUpdatesPerSecond") ? 0.5F : -1F);
             if (p != null) hub.debugHover(p[0], p[1]);
         }
         if (at == 3) Preview.debugTime = Math.max(0, s.time());

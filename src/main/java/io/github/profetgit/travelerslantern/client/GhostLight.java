@@ -41,7 +41,7 @@ public final class GhostLight {
         BlockPos target = null;
         if (lv != null && p != null && clientOnly && Config.get().clientLight && p.isAlive() && !p.isSpectator()) {
             ItemStack s = VirtualBelt.lantern(p);
-            if (!s.isEmpty()) {
+            if (!s.isEmpty() && !BeltClient.unlit(p)) {
                 want = Lanterns.light(s);
                 if (want > 0) target = choose(p, lv);
             }

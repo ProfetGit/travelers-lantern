@@ -19,6 +19,8 @@ public final class Config {
     public boolean freeLantern = false;
     /** Client: belt lanterns are drawn (off: only their light, for mods that animate the player's body their own way). */
     public boolean showLantern = true;
+    /** Client: how big belt lanterns are drawn, in percent of the normal size. */
+    public int size = 100;
     /** Client: belt lanterns light what you see. */
     public boolean clientLight = true;
     /**
@@ -39,6 +41,8 @@ public final class Config {
     public boolean softInDaylight = false;
     /** Client, on servers without the mod: the belt is on (it shows a lantern from your inventory). */
     public boolean clientBelt = false;
+    /** Client, on servers that can't keep it: the belt lantern is put out. */
+    public boolean clientUnlit = false;
     /** Client: the lantern hangs on the left hip (false: the right one). */
     public boolean leftSide = true;
     /** Client: the lantern clinks quietly when it knocks against a leg. */
@@ -74,6 +78,7 @@ public final class Config {
         String rate = System.getProperty("travelers_lantern.demo.rate", "");
         if (!rate.isEmpty()) current.lightUpdatesPerSecond = Integer.parseInt(rate);
         current.lightUpdatesPerSecond = Math.max(20, Math.min(60, current.lightUpdatesPerSecond));
+        current.size = Math.max(50, Math.min(200, current.size));
         current.clinkVolume = Math.max(0, Math.min(100, current.clinkVolume));
         save();
     }

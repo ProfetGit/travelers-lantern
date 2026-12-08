@@ -34,6 +34,7 @@ public final class WalkScene extends Stage {
     private final double period;
     private PreviewRig.Frame[] frames;
     private boolean bakedLeft;
+    private int bakedSize;
     private float yaw = Float.NaN;
     private double yawAt;
     private int heard = -1;
@@ -80,9 +81,10 @@ public final class WalkScene extends Stage {
         boolean left = cfg.leftSide;
         // the side switch turns the camera round instead of restarting the walk
         float time = time(c, (float) (period * 1000), stops ? cfg.clinks : 0, stops ? cfg.clinkVolume : 0);
-        if (frames == null || bakedLeft != left) {
+        if (frames == null || bakedLeft != left || bakedSize != cfg.size) {
             frames = PreviewRig.bake(t -> move(t, left), period, left);
             bakedLeft = left;
+            bakedSize = cfg.size;
             if (stops) {
                 int n = 0;
                 for (int i = frames.length - 1; i >= 0; i--) {

@@ -21,6 +21,7 @@ public abstract class IndigoLightMixin {
     @ModifyReturnValue(method = "getLightmapCoordinates", at = @At("RETURN"), require = 0, remap = false)
     private static int travelerslantern$dynamic(int packed, BlockAndLightGetter level, BlockState state, BlockPos pos) {
         if (!DynamicLight.active() || !(level instanceof ClientLevel || level instanceof RenderSectionRegion || io.github.profetgit.travelerslantern.Compat.worldView(level))) return packed;
+        if (!DynamicLight.meshHook()) return packed;
         return DynamicLight.apply(packed, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 }
@@ -45,6 +46,7 @@ public abstract class IndigoLightMixin {
     @ModifyReturnValue(method = "getLightmapCoordinates", at = @At("RETURN"), require = 0, remap = false)
     private static int travelerslantern$dynamic(int packed, BlockAndTintGetter level, BlockState state, BlockPos pos) {
         if (!DynamicLight.active() || !(level instanceof ClientLevel || level instanceof RenderSectionRegion || io.github.profetgit.travelerslantern.Compat.worldView(level))) return packed;
+        if (!DynamicLight.meshHook()) return packed;
         return DynamicLight.apply(packed, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 }

@@ -15,6 +15,7 @@ public final class QuadLight {
 
     public static void apply(int[] lm, BlockPos pos, float x0, float y0, float z0, float x1, float y1, float z1,
                              float x2, float y2, float z2, float x3, float y3, float z3) {
+        if (!DynamicLight.meshHook()) return;
         quads++;
         float ax = x1 - x0, ay = y1 - y0, az = z1 - z0;
         float bx = x2 - x0, by = y2 - y0, bz = z2 - z0;

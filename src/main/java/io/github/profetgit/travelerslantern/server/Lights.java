@@ -34,6 +34,8 @@ public final class Lights {
     static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     /** Every how many ticks a player's fake lights are sent again (a chunk that reloaded on their client lost them). */
     static final int RESEND = 40;
+    /** How far up or down a shaft (see shaft) the light block may be from the wearer. */
+    static final int SHAFT = 8;
     /** Players whose client lights belt lanterns itself. */
     private static final Set<UUID> SMOOTH = new HashSet<>();
     /** Per wearer: the cell their lantern lights. */
@@ -66,7 +68,7 @@ public final class Lights {
             ServerLevel level = p.level();
             if (SWEPT.add(level.dimension()) || ticks % 20 == 0) sweep(level);
             ItemStack belt = Belt.get(p);
-            int lv = on && !belt.isEmpty() && p.isAlive() && !p.isSpectator() ? Lanterns.light(belt) : 0;
+            int lv = on && !belt.isEmpty() && !io.github.profetgit.travelerslantern.Unlit.marked(p) && p.isAlive() && !p.isSpectator() ? Lanterns.light(belt) : 0;
             BlockPos target = lv > 0 ? choose(p, level, CELLS.get(p.getUUID())) : null;
             if (target == null) CELLS.remove(p.getUUID());
             else CELLS.put(p.getUUID(), new Cell(level.dimension(), target.asLong(), lv));
@@ -126,7 +128,7 @@ public final class Lights {
     /**
      * The first usable cell of: the lantern's cell, the feet cell, the head cell; the current cell while it's one of them.
      * With all three taken (a ladder, vines, a tight cave, flowing water), the usable cell nearest the lantern among those
-     * round and above the wearer; the current one stays while it is still one of them.
+     * round and above the wearer; the current one stays while it is still one of them. In a shaft with no such cell, see shaft.
      */
     private static BlockPos choose(ServerPlayer p, ServerLevel level, Cell current) {
         double yaw = Math.toRadians(p.yBodyRot);
@@ -154,7 +156,33 @@ public final class Lights {
                 best = m.immutable();
             }
         }
-        return best;
+        return best != null ? best : shaft(level, feet, top);
+    }
+
+    /**
+     * A ladder or vine shaft with solid walls has no air round the wearer: the nearest usable cell straight up or down the
+     * shaft, through cells that let light by (a light block there lights the whole shaft, a little less each cell).
+     */
+    private static BlockPos shaft(ServerLevel level, BlockPos feet, int top) {
+        BlockPos up = null, down = null;
+        for (int k = 1; k <= SHAFT; k++) {
+            BlockPos pos = new BlockPos(feet.getX(), top + k - 1, feet.getZ());
+            if (usable(level, pos)) {
+                up = pos;
+                break;
+            }
+            if (level.getBlockState(pos).canOcclude()) break;
+        }
+        for (int k = 1; k <= SHAFT; k++) {
+            BlockPos pos = new BlockPos(feet.getX(), feet.getY() - k, feet.getZ());
+            if (usable(level, pos)) {
+                down = pos;
+                break;
+            }
+            if (level.getBlockState(pos).canOcclude()) break;
+        }
+        if (up == null || down != null && feet.getY() - down.getY() < up.getY() - top + 1) return down;
+        return up;
     }
 
     private static boolean usable(ServerLevel level, BlockPos pos) {

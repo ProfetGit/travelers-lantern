@@ -81,6 +81,20 @@ public final class VirtualBelt {
         feedback(p, true, message("on", "Lantern on your belt"));
     }
 
+    /** Puts the belt lantern out or lights it, for this client only (the server can't keep it). */
+    public static void toggleFlame(LocalPlayer p) {
+        if (p.isSpectator() || BeltClient.beltOf(p).isEmpty()) {
+            p.sendOverlayMessage(message("not_worn", "No lantern on your belt"));
+            return;
+        }
+        Config c = Config.get();
+        c.clientUnlit = !c.clientUnlit;
+        Config.save();
+        p.level().playLocalSound(p.getX(), p.getY() + 0.8, p.getZ(), c.clientUnlit ? SoundEvents.CANDLE_EXTINGUISH : SoundEvents.FLINTANDSTEEL_USE,
+            SoundSource.PLAYERS, 0.6F, 1.0F, false);
+        p.sendOverlayMessage(c.clientUnlit ? message("put_out", "Lantern put out") : message("lit", "Lantern lit"));
+    }
+
     private static boolean hasAny(LocalPlayer p) {
         for (ItemStack s : p.getInventory().getNonEquipmentItems()) if (Lanterns.is(s)) return true;
         return Lanterns.is(p.getOffhandItem());

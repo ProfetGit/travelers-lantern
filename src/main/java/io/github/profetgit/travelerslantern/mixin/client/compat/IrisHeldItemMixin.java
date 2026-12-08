@@ -47,7 +47,7 @@ public abstract class IrisHeldItemMixin {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         ItemStack belt = BeltClient.beltOf(mc.player);
-        if (belt.isEmpty()) return;
+        if (belt.isEmpty() || BeltClient.unlit(mc.player)) return;
         int light = Lanterns.light(belt);
         if (light <= lightValue) return;
         Identifier id = BuiltInRegistries.ITEM.getKey(belt.getItem());

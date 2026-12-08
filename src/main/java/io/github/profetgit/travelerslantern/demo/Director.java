@@ -1,5 +1,6 @@
 package io.github.profetgit.travelerslantern.demo;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.TravelersLantern;
@@ -63,7 +64,8 @@ public final class Director {
     static final int G = -10;
     static final java.util.List<Float> stepLight = new java.util.ArrayList<>();
     /** Scenes played at midnight, where the lantern's light is at full strength. */
-    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look");
+    static final java.util.Set<String> NO_FALLBACK = java.util.Set.of("light", "step", "wall_light", "climb");
+    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "nohook", "colorlight", "emptymodel", "unlit");
     /** Flicker: per tick, the biggest change of the lantern's light at fixed ground corners around the start spot. */
     static final java.util.List<Float> flicker = new java.util.ArrayList<>();
     static float[] flickerPrev;
@@ -218,10 +220,14 @@ public final class Director {
             case "wall_light" -> WallLight.LENGTH;
             case "mine" -> MineScene.LENGTH;
             case "climb" -> ClimbScene.LENGTH;
+            case "nohook" -> NoHookScene.LENGTH;
+            case "colorlight" -> ColorScene.LENGTH;
+            case "emptymodel" -> EmptyModelScene.LENGTH;
+            case "unlit" -> UnlitScene.LENGTH;
             case "look" -> LookScene.LENGTH;
             case "mute" -> 120;
             case "colours" -> 66;
-            case "settings" -> 70;
+            case "settings" -> 130;
             case "hidden" -> 80;
             case "free" -> 680;
             //? if >=26.3 {
@@ -264,6 +270,10 @@ public final class Director {
         if ("wall_light".equals(s)) WallLight.start(mc);
         if ("mine".equals(s)) MineScene.start(mc);
         if ("climb".equals(s)) ClimbScene.start(mc);
+        if ("nohook".equals(s)) NoHookScene.start(mc);
+        if ("colorlight".equals(s)) ColorScene.start(mc);
+        if ("emptymodel".equals(s)) EmptyModelScene.start(mc);
+        if ("unlit".equals(s)) UnlitScene.start(mc);
         if ("look".equals(s)) LookScene.start();
         if ("hidden".equals(s) || "free".equals(s) || "curios_free".equals(s)) FreeScenes.start(mc, s);
         if (s.startsWith("curios") && !"curios_free".equals(s)) {
@@ -389,7 +399,7 @@ public final class Director {
                     check("screen_opens", TravelersLantern.MOD_ID.equals(sel), "settings screen shows " + sel);
                     if (hub == null) break;
                     var all = hub.debugSelected().all();
-                    check("rows", all.size() == 9 && all.stream().noneMatch(r -> r.label.contains("travelers_lantern") || r.desc.contains("travelers_lantern") || r.desc.startsWith("Format error")),
+                    check("rows", all.size() == 10 && all.stream().noneMatch(r -> r.label.contains("travelers_lantern") || r.desc.contains("travelers_lantern") || r.desc.startsWith("Format error")),
                         all.size() + " rows: " + all.stream().map(r -> r.label).toList());
                 }
                 if (t == 31) {
@@ -415,8 +425,9 @@ public final class Director {
                 if (t == 64) {
                     Config.get().clinks = clinksWere;
                     Config.save();
-                    mc.gui.setScreen(null);
                 }
+                if (t >= 66 && io.github.profetgit.travelerslantern.Unlit.SUPPORTED) keyRows(mc, t);
+                if (t == 124) mc.gui.setScreen(null);
             }
             //? if >=26.3 {
             case "previews" -> PreviewShots.tick(mc, t);
@@ -445,6 +456,10 @@ public final class Director {
             case "wall_light" -> WallLight.tick(mc, t);
             case "mine" -> MineScene.tick(mc, t);
             case "climb" -> ClimbScene.tick(mc, t);
+            case "nohook" -> NoHookScene.tick(mc, t);
+            case "colorlight" -> ColorScene.tick(mc, t);
+            case "emptymodel" -> EmptyModelScene.tick(mc, t);
+            case "unlit" -> UnlitScene.tick(mc, t);
             case "look" -> LookScene.tick(mc, t);
             case "hidden" -> FreeScenes.hidden(mc, t);
             case "free" -> FreeScenes.free(mc, t);
@@ -474,6 +489,67 @@ public final class Director {
         hub.debugRelease(p[0], p[1]);
     }
 
+    private static void keyRows(Minecraft mc, int t) {
+        if (!(mc.gui.screen() instanceof io.github.profetgit.profetsettings.ProfetSettingsScreen hub)) {
+            if (t == 122) check("key_screen_stays", false, "settings screen closed: " + mc.gui.screen());
+            return;
+        }
+        if (t == 66) hub.debugRevealRow("keyToggle");
+        if (t == 72) {
+            String toggle = hub.debugButtonLabel("keyToggle"), flame = hub.debugButtonLabel("keyFlame");
+            check("key_rows", "B".equalsIgnoreCase(toggle) && flame != null && Keys.FLAME.isUnbound(), "toggle " + toggle + ", flame " + flame);
+            still(mc, "keys");
+        }
+        if (t == 74) click(hub, hub.debugPoint("keyToggle", -1f));
+        if (t == 80) {
+            check("key_capture", hub.debugCapturing(), "button says " + hub.debugButtonLabel("keyToggle"));
+            still(mc, "capture");
+        }
+        if (t == 82) {
+            hub.debugKey(InputConstants.KEY_K);
+            check("key_binds", !hub.debugCapturing() && Keys.TOGGLE.saveString().equals("key.keyboard.k"), Keys.TOGGLE.saveString());
+            check("key_persists", savedOption(mc, "key.travelers_lantern.toggle").equals("key.keyboard.k"), "options.txt: " + savedOption(mc, "key.travelers_lantern.toggle"));
+        }
+        if (t == 84) {
+            // what the Controls screen does with a new key
+            Keys.TOGGLE.setKey(InputConstants.getKey("key.keyboard.j"));
+            KeyMapping.resetMapping();
+        }
+        if (t == 88) check("key_follows_game", "J".equalsIgnoreCase(hub.debugButtonLabel("keyToggle")), "row shows " + hub.debugButtonLabel("keyToggle"));
+        if (t == 90) click(hub, hub.debugPoint("keyToggle", -1f));
+        if (t == 92) {
+            hub.debugKey(InputConstants.KEY_ESCAPE);
+            check("key_esc_unbinds", mc.gui.screen() == hub && Keys.TOGGLE.isUnbound(), Keys.TOGGLE.saveString());
+        }
+        if (t == 98) click(hub, hub.debugReset("keyToggle"));
+        if (t == 102) check("key_reset", savedOption(mc, "key.travelers_lantern.toggle").equals("key.keyboard.b"), Keys.TOGGLE.saveString());
+        if (t == 104) click(hub, hub.debugPoint("keyFlame", -1f));
+        if (t == 106) {
+            click(hub, hub.debugPoint("keyFlame", -1f));
+            check("key_mouse", savedOption(mc, "key.travelers_lantern.flame").equals("key.mouse.left") && !hub.debugCapturing(), Keys.FLAME.saveString());
+        }
+        if (t == 114) {
+            KeyMapping[] sorted = mc.options.keyMappings.clone();
+            java.util.Arrays.sort(sorted);
+            int a = java.util.Arrays.asList(sorted).indexOf(Keys.TOGGLE), b = java.util.Arrays.asList(sorted).indexOf(Keys.FLAME);
+            check("key_group", Math.abs(a - b) == 1 && Keys.TOGGLE.getCategory().equals(Keys.FLAME.getCategory()), "sorted at " + a + ", " + b);
+        }
+        if (t == 112) still(mc, "clash");
+        if (t == 114) hub.debugSelected().resetAll();
+        if (t == 115) check("reset_all_keeps_keys", Keys.FLAME.saveString().equals("key.mouse.left"), Keys.FLAME.saveString());
+        if (t == 116) click(hub, hub.debugReset("keyFlame"));
+        if (t == 120) check("key_unset_again", Keys.FLAME.isUnbound(), Keys.FLAME.saveString());
+    }
+
+    private static String savedOption(Minecraft mc, String name) {
+        try {
+            return java.nio.file.Files.readAllLines(mc.gameDirectory.toPath().resolve("options.txt")).stream()
+                .filter(l -> l.startsWith("key_" + name + ":")).map(l -> l.substring(l.indexOf(':') + 1).split(":")[0]).findFirst().orElse("missing");
+        } catch (java.io.IOException e) {
+            return e.toString();
+        }
+    }
+
     private static String savedConfig(Minecraft mc) {
         try {
             return java.nio.file.Files.readString(mc.gameDirectory.toPath().resolve("config").resolve("travelers_lantern.json"));
@@ -499,6 +575,7 @@ public final class Director {
                 "%d frames, biggest rod move in one frame %.1f deg (tick %d), fastest %.0f deg/s, sharpest change of speed %.0f deg/s2, %d frames over %.0f deg",
                 smoothFrames, maxStep, maxStepTick, maxOmega, maxAlpha, snaps, SNAP_DEG));
         }
+        if (NO_FALLBACK.contains(s)) check("no_fallback", !DynamicLight.hookFailed(), "the safety net that switches to light blocks has not tripped");
         switch (s) {
             case "hang" -> {
                 onServer(mc, "belt", sp -> Lanterns.is(io.github.profetgit.travelerslantern.BeltSlot.get(sp)), sp -> "server belt: " + io.github.profetgit.travelerslantern.BeltSlot.get(sp));
@@ -615,6 +692,10 @@ public final class Director {
             case "wall_light" -> WallLight.end(mc);
             case "mine" -> MineScene.end(mc);
             case "climb" -> ClimbScene.end(mc);
+            case "nohook" -> NoHookScene.end(mc);
+            case "colorlight" -> ColorScene.end(mc);
+            case "emptymodel" -> EmptyModelScene.end(mc);
+            case "unlit" -> UnlitScene.end(mc);
             case "look" -> LookScene.finish();
             case "keep" -> {
                 onServer(mc, "kept", sp -> Lanterns.is(io.github.profetgit.travelerslantern.BeltSlot.get(sp)), sp -> "respawned belt: " + io.github.profetgit.travelerslantern.BeltSlot.get(sp));
@@ -736,11 +817,16 @@ public final class Director {
             return new double[] {7.5, G + 4.2, -6, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) Math.toDegrees(-Math.atan2(dy, Math.hypot(dx, dz)))};
         }
         double x = Mth.lerp(partial, e.xo, e.getX()), y = Mth.lerp(partial, e.yo, e.getY()), z = Mth.lerp(partial, e.zo, e.getZ());
-        if ("climb".equals(SCENES[scene])) {
+        if ("climb".equals(SCENES[scene]) && !ClimbScene.hard) {
             // from inside the room, square to the north wall: wearer, ladder, vines and the floor all in frame
             double cz = Math.min(z + 4.2, 4.6), cy = y + 1.4;
             double dy = y + 1.0 - cy, dz = z - cz;
             return new double[] {x, cy, cz, 180, (float) Math.toDegrees(-Math.atan2(dy, Math.abs(dz)))};
+        }
+        if ("colorlight".equals(SCENES[scene])) {
+            // behind and above the wearer, looking east along the ground between the lantern and the torch
+            double cx = x - 2.5, cy = y + 1.8, cz = z + 3.0, dx = x + 4 - cx, dy = y - 0.3 - cy, dz = z - cz;
+            return new double[] {cx, cy, cz, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) Math.toDegrees(-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)))};
         }
         // offsets from the player (who faces east, +x; the lantern hangs on the north side, -z), aimed at the hip
         double[] off = switch (CAM) {

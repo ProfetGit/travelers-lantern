@@ -6,6 +6,7 @@ import io.github.profetgit.travelerslantern.BeltSlot;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
 import io.github.profetgit.travelerslantern.TravelersLantern;
+import io.github.profetgit.travelerslantern.Unlit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -125,6 +126,22 @@ public final class Belt {
         sound(p, true);
         say(p, "on", "Lantern on your belt");
         sync(p);
+        return 1;
+    }
+
+    /** Puts the belt lantern out or lights it again. Returns 1 when something changed. */
+    public static int toggleFlame(ServerPlayer p) {
+        if (p.isSpectator() || get(p).isEmpty()) {
+            say(p, "not_worn", "No lantern on your belt");
+            return 0;
+        }
+        boolean out = !FreeLantern.tags(p).contains(Unlit.TAG);
+        if (out) p.addTag(Unlit.TAG);
+        else p.removeTag(Unlit.TAG);
+        Unlit.mark(p, out);
+        p.level().playSound(null, p.getX(), p.getY() + 0.8, p.getZ(), out ? SoundEvents.CANDLE_EXTINGUISH : SoundEvents.FLINTANDSTEEL_USE,
+            SoundSource.PLAYERS, 0.6F, 1.0F);
+        say(p, out ? "put_out" : "lit", out ? "Lantern put out" : "Lantern lit");
         return 1;
     }
 
@@ -253,6 +270,7 @@ public final class Belt {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (offer) FreeLantern.forgetTakeOff(p);
             FreeLantern.tick(p);
+            Unlit.mark(p, FreeLantern.tags(p).contains(Unlit.TAG));
             if (a != null) accessoryTick(p, a);
             Integer wait = JOINED.get(p.getUUID());
             if (wait != null && wait >= 0 && p.isAlive()) {

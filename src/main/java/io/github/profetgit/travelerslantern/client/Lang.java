@@ -7,7 +7,8 @@ import java.util.Map;
  * lang file only reaches the game on NeoForge and Forge.
  */
 public final class Lang {
-    private static final Map<String, String> EN = Map.of("key.travelers_lantern.toggle", "Traveler's Lantern: hang / take off");
+    private static final Map<String, String> EN = Map.of("key.travelers_lantern.toggle", "Traveler's Lantern: hang / take off",
+        "key.travelers_lantern.flame", "Light / put out lantern");
 
     private Lang() {
     }

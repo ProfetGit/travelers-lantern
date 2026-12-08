@@ -13,6 +13,8 @@ public abstract class AvatarRenderStateMixin implements BeltState {
     @Unique
     private BlockState travelerslantern$lantern;
     @Unique
+    private boolean travelerslantern$unlit;
+    @Unique
     private final Matrix4f travelerslantern$root = new Matrix4f();
 
     @Override
@@ -23,6 +25,16 @@ public abstract class AvatarRenderStateMixin implements BeltState {
     @Override
     public void travelerslantern$setLantern(BlockState state) {
         travelerslantern$lantern = state;
+    }
+
+    @Override
+    public boolean travelerslantern$unlit() {
+        return travelerslantern$unlit;
+    }
+
+    @Override
+    public void travelerslantern$setUnlit(boolean unlit) {
+        travelerslantern$unlit = unlit;
     }
 
     @Override

@@ -10,6 +10,10 @@ public interface BeltState {
 
     void travelerslantern$setLantern(BlockState state);
 
+    boolean travelerslantern$unlit();
+
+    void travelerslantern$setUnlit(boolean unlit);
+
     /** The pose the entity's render started from (the camera offset), set at LivingEntityRenderer.submit. */
     Matrix4f travelerslantern$root();
 }

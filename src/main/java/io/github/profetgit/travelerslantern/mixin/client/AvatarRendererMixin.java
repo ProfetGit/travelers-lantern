@@ -30,6 +30,7 @@ public abstract class AvatarRendererMixin {
     private void travelerslantern$extract(Avatar entity, AvatarRenderState state, float partialTick, CallbackInfo ci) {
         ItemStack belt = BeltClient.lookOf(entity);
         ((BeltState) state).travelerslantern$setLantern(belt.isEmpty() ? null : Lanterns.hanging(belt));
+        ((BeltState) state).travelerslantern$setUnlit(!belt.isEmpty() && BeltClient.unlit(entity));
     }
 }
 //?} else {

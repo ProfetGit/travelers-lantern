@@ -23,16 +23,24 @@ import org.joml.Quaternionf;
  */
 public final class BeltLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     /** The lantern at this fraction of block size: about a sixth of the player's height. */
-    static final float SCALE = 0.42F;
+    static final float BASE_SCALE = 0.42F;
     /**
      * Hook on the body part, in model pixels: x to the hip's side (+x is the player's left), y down, z forward (-). It
      * hangs just outside the hip, below the hand, so the thigh swings past it and the arm swings above it.
      */
     static final float HOOK_X = 4.5F, HOOK_Y = 12.4F, HOOK_Z = -0.3F;
     /** From the hook (the top of the hanging model's handle) to the middle of the lantern's body, in blocks. */
-    static final float LENGTH = 11.5F / 16 * SCALE;
+    static float scale() {
+        return BASE_SCALE * Config.get().size / 100F;
+    }
     /** Half the lantern body's width, in blocks. */
-    static final float RADIUS = 3F / 16 * SCALE;
+    static float length() {
+        return 11.5F / 16 * scale();
+    }
+
+    static float radius() {
+        return 3F / 16 * scale();
+    }
 
     /** Test hooks: lanterns drawn on the local player and on other players so far. */
     public static int drawnLocal, drawnOthers;
@@ -68,16 +76,24 @@ public final class BeltLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         };
         float bodyRot = st.bodyRot + ExtraDraw.turn;
         Quaternionf q = Swing.orient(st.id, ExtraDraw.world(BeltClient.worldPass()), Swing.inBlocks(((BeltState) st).travelerslantern$root()), st.ageInTicks, bodyRot, st.x, st.y, st.z,
-            hook, toWorld, boxes, LENGTH * st.scale, RADIUS, st.walkAnimationPos, st.walkAnimationSpeed, Emf.animated(m) ? 0.25F : 1F, side);
+            hook, toWorld, boxes, length() * st.scale, radius(), st.walkAnimationPos, st.walkAnimationSpeed, Emf.animated(m) ? 0.25F : 1F, side);
         ExtraDraw.drawn(hook, q, bodyRot);
         if (net.minecraft.client.Minecraft.getInstance().player != null && st.id == net.minecraft.client.Minecraft.getInstance().player.getId()) { hookY = hook.m31(); hookX = hook.m30(); }
         ps.rotateAround(q, 0, 0, 0);
         // block space has +y up; the model's +y points down
         ps.rotateAround(Axis.XP.rotationDegrees(180), 0, 0, 0);
-        ps.scale(SCALE, SCALE, SCALE);
+        float size = scale();
+        ps.scale(size, size, size);
         ps.translate(-0.5F, -1.0F, -0.5F);
-        int lit = LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(light), lantern.getLightEmission()), LightCoordsUtil.sky(light));
-        LanternModels.submit(lantern, ps, c, lit, st.outlineColor);
+        boolean out = ((BeltState) st).travelerslantern$unlit();
+        int lit = out ? light : DynamicLight.colored(light) ? DynamicLight.glow(light, lantern.getLightEmission(), io.github.profetgit.travelerslantern.Lanterns.flame(lantern))
+            : LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(light), lantern.getLightEmission()), LightCoordsUtil.sky(light));
+        //? if >=26.3 {
+        if (out) UnlitModels.submit(lantern, ps, c, lit);
+        else LanternModels.submit(lantern, ps, c, lit, st.outlineColor);
+        //?} else {
+        /*LanternModels.submit(lantern, ps, c, lit, st.outlineColor);
+        *///?}
         if (net.minecraft.client.Minecraft.getInstance().player != null && st.id == net.minecraft.client.Minecraft.getInstance().player.getId()) drawnLocal++;
         else drawnOthers++;
         ps.popPose();
@@ -114,10 +130,18 @@ import org.joml.Quaternionf;
 // Draws the belt lantern on players, hanging at the side of the hip (1.21.1: no render states, the entity is passed to
 // the layer and the root pose is kept by LivingEntityRendererMixin).
 public final class BeltLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    static final float SCALE = 0.42F;
+    static final float BASE_SCALE = 0.42F;
     static final float HOOK_X = 4.5F, HOOK_Y = 12.4F, HOOK_Z = -0.3F;
-    static final float LENGTH = 11.5F / 16 * SCALE;
-    static final float RADIUS = 3F / 16 * SCALE;
+    static float scale() {
+        return BASE_SCALE * Config.get().size / 100F;
+    }
+    static float length() {
+        return 11.5F / 16 * scale();
+    }
+
+    static float radius() {
+        return 3F / 16 * scale();
+    }
 
     public static int drawnLocal, drawnOthers;
     // Test hook: the local player's hook height above the feet at its last draw, in blocks.
@@ -157,15 +181,19 @@ public final class BeltLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         double x = Mth.lerp(partial, p.xOld, p.getX()), y = Mth.lerp(partial, p.yOld, p.getY()), z = Mth.lerp(partial, p.zOld, p.getZ());
         float bodyRot = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot) + ExtraDraw.turn;
         Quaternionf q = Swing.orient(p.getId(), ExtraDraw.world(BeltClient.worldPass()), Swing.inBlocks(ROOT), age, bodyRot, x, y, z,
-            hook, toWorld, boxes, LENGTH * p.getScale(), RADIUS, limbSwing, limbSwingAmount, 1F, side);
+            hook, toWorld, boxes, length() * p.getScale(), radius(), limbSwing, limbSwingAmount, 1F, side);
         ExtraDraw.drawn(hook, q, bodyRot);
         if (p == Minecraft.getInstance().player) { hookY = hook.m31(); hookX = hook.m30(); }
         ps.rotateAround(q, 0, 0, 0);
         ps.rotateAround(Axis.XP.rotationDegrees(180), 0, 0, 0);
-        ps.scale(SCALE, SCALE, SCALE);
+        float size = scale();
+        ps.scale(size, size, size);
         ps.translate(-0.5F, -1.0F, -0.5F);
-        int lit = LightTexture.pack(Math.max(LightTexture.block(light), lantern.getLightEmission()), LightTexture.sky(light));
-        LanternModels.submit(lantern, ps, c, lit, 0);
+        boolean out = BeltClient.unlit(p);
+        int lit = out ? light : DynamicLight.colored(light) ? DynamicLight.glow(light, lantern.getLightEmission(), Lanterns.flame(lantern))
+            : LightTexture.pack(Math.max(LightTexture.block(light), lantern.getLightEmission()), LightTexture.sky(light));
+        if (out) UnlitModels.submit(lantern, ps, c, lit);
+        else LanternModels.submit(lantern, ps, c, lit, 0);
         if (Minecraft.getInstance().player != null && p.getId() == Minecraft.getInstance().player.getId()) drawnLocal++;
         else drawnOthers++;
         ps.popPose();

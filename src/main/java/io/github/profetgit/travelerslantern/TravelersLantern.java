@@ -12,6 +12,8 @@ public final class TravelersLantern {
     public static final String SLOT_COMMAND = "slot";
     /** A subcommand only a server that gives everyone a lantern (config freeLantern) lists. */
     public static final String FREE_COMMAND = "unlocked";
+    /** Subcommand that puts the belt lantern out or lights it; a server without it leaves that to each client. */
+    public static final String FLAME_COMMAND = "flame";
     public static final Logger LOG = LoggerFactory.getLogger("Traveler's Lantern");
     private static String loader = "?";
 

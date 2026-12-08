@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import io.github.profetgit.travelerslantern.TravelersLantern;
 import io.github.profetgit.travelerslantern.BeltAccessory;
 import io.github.profetgit.travelerslantern.Config;
+import io.github.profetgit.travelerslantern.Unlit;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,7 @@ import net.minecraft.network.chat.Component;
  * /travelerslantern free [true|false] (operators) gives everyone a lantern without an item, or stops doing so.
  * /travelerslantern slot exists only where the lantern goes in an accessory slot, /travelerslantern unlocked only while
  * everyone gets a lantern: the mod's client reads both from the command tree.
+ * /travelerslantern flame puts your belt lantern out or lights it.
  * /travelerslantern client smooth|blocks is sent by the mod's client: whether it draws the lanterns' light itself.
  */
 public final class BeltCommand {
@@ -28,6 +30,10 @@ public final class BeltCommand {
                     "Wear your lantern in the Curios belt slot"), false);
                 return 1;
             })));
+        }
+        if (Unlit.SUPPORTED) {
+            d.register(Commands.literal(TravelersLantern.COMMAND).then(Commands.literal(TravelersLantern.FLAME_COMMAND)
+                .executes(ctx -> Belt.toggleFlame(ctx.getSource().getPlayerOrException()))));
         }
         d.register(Commands.literal(TravelersLantern.COMMAND)
             .executes(ctx -> Belt.toggle(ctx.getSource().getPlayerOrException()))

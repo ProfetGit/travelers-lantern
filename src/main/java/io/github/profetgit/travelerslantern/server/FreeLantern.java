@@ -45,7 +45,7 @@ public final class FreeLantern {
         p.removeTag(OFF);
     }
 
-    private static Set<String> tags(ServerPlayer p) {
+    static Set<String> tags(ServerPlayer p) {
         //? if >=26.1 {
         return p.entityTags();
         //?} else {
@@ -90,6 +90,6 @@ public final class FreeLantern {
 
     /** A respawned player is a new object: it keeps the choice (and, with keepInventory, which lantern it wore). */
     public static void carryOver(ServerPlayer from, ServerPlayer to) {
-        for (String tag : new String[] {OFF, WORN}) if (tags(from).contains(tag)) to.addTag(tag);
+        for (String tag : new String[] {OFF, WORN, io.github.profetgit.travelerslantern.Unlit.TAG}) if (tags(from).contains(tag)) to.addTag(tag);
     }
 }

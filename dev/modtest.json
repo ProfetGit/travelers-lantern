@@ -24,7 +24,10 @@
     "travelers_lantern.demo.big": "{big}",
     "travelers_lantern.demo.view": "{view}",
     "travelers_lantern.demo.crumbs": "{crumbs}",
-    "travelers_lantern.demo.cubes": "{cubes}"
+    "travelers_lantern.demo.cubes": "{cubes}",
+    "travelers_lantern.test.noBlockHook": "{nohook}",
+    "travelers_lantern.test.noColor": "{nocolor}",
+    "travelers_lantern.test.noFallback": "{nofallback}"
   },
   "defaults": {
     "frames": "false",
@@ -47,7 +50,10 @@
     "big": "",
     "view": "",
     "crumbs": "",
-    "cubes": ""
+    "cubes": "",
+    "nohook": "",
+    "nocolor": "",
+    "nofallback": ""
   },
   "world": "dev/demo/.work/world-{mc}",
   "world_fallback": "dev/demo/.work/world-26.3",
@@ -100,7 +106,11 @@
     "free",
     "colours",
     "blocklight",
-    "title"
+    "title",
+    "nohook",
+    "colorlight",
+    "emptymodel",
+    "unlit"
   ],
   "smoke": [
     "hang",
@@ -192,6 +202,38 @@
     "curios": {
       "jars": [
         "dev/demo/.work/curios/curios-*+{mc}.jar"
+      ]
+    },
+    "acc": {
+      "jars": [
+        "dev/demo/.work/imm/accessories-*.jar",
+        "dev/demo/.work/imm/owo-*.jar",
+        "dev/demo/.work/imm/fabric-api-*.jar"
+      ]
+    },
+    "imm": {
+      "jars": [
+        "dev/demo/.work/imm/immersive-*.jar",
+        "dev/demo/.work/imm/accessories-*.jar",
+        "dev/demo/.work/imm/owo-*.jar",
+        "dev/demo/.work/imm/fabric-api-*.jar"
+      ]
+    },
+    "recolor": {
+      "profile": "/home/emppu/Projects/Minecraft Datapacks/mods/BeltLantern/dev/demo/.work/recolorpack",
+      "packs": [
+        "recolor_lantern.zip"
+      ]
+    },
+    "emptylantern": {
+      "profile": "/home/emppu/Projects/Minecraft Datapacks/mods/BeltLantern/dev/demo/.work/emptypack",
+      "packs": [
+        "empty_lantern.zip"
+      ]
+    },
+    "colorful": {
+      "jars": [
+        "dev/demo/.work/colorful/colorful_lighting-{mc}-*.jar"
       ]
     },
     "embeddium": {

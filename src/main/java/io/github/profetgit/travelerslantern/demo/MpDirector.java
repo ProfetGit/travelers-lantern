@@ -30,6 +30,7 @@ final class MpDirector {
     static int tick = -1, drawnAtStart, othersAtStart, startAt = -1;
     /** The script reads these lines to check the server's side. */
     static BlockPos lastLight;
+    private static boolean sawUnlit;
 
     private MpDirector() {
     }
@@ -45,11 +46,13 @@ final class MpDirector {
         }
         if ("watch".equals(ROLE)) {
             if (tick == 60) othersAtStart = BeltLayer.drawnOthers;
+            for (var other : mc.level.players()) if (other != mc.player && BeltClient.unlit(other)) sawUnlit = true;
             if (tick >= SECONDS * 20) {
                 int n = BeltLayer.drawnOthers - othersAtStart;
                 Director.check("mp", "sees_other", n > 0, n + " lanterns drawn on other players");
                 int lit = io.github.profetgit.travelerslantern.client.DynamicLight.mostOthers;
                 Director.check("mp", "lights_other", lit > 0, lit + " other players' lanterns lit at once by this client");
+                if (serverMod(mc)) Director.check("mp", "sees_unlit", sawUnlit, "another player's lantern seen put out: " + sawUnlit);
                 Director.finish();
             }
             return;
@@ -90,6 +93,12 @@ final class MpDirector {
                 io.github.profetgit.travelerslantern.client.DynamicLight.busyTicks + " ticks rebuilt the light, "
                     + io.github.profetgit.travelerslantern.client.DynamicLight.rebuilt + " sections");
         }
+        boolean flame = serverMod && io.github.profetgit.travelerslantern.Unlit.SUPPORTED;
+        if (flame && (t == 112 || t == 119)) send(mc, "travelerslantern flame");
+        if (flame && t == 118) {
+            boolean source = io.github.profetgit.travelerslantern.client.DynamicLight.sourceOf(mc.player.getId()) != null;
+            check(mc, "put_out", BeltClient.unlit(mc.player) && !source, "unlit " + BeltClient.unlit(mc.player) + ", light source " + source);
+        }
         if (t == 120) toggle(mc);
         if (t == 150) {
             check(mc, "off", BeltClient.beltOf(mc.player).isEmpty(), "belt " + BeltClient.beltOf(mc.player));
@@ -101,6 +110,10 @@ final class MpDirector {
             System.out.println("[bldemo] player at " + mc.player.blockPosition().toShortString());
         }
         if (t == 170) Director.finish();
+    }
+
+    private static boolean serverMod(Minecraft mc) {
+        return BeltClient.serverHasMod() && io.github.profetgit.travelerslantern.Unlit.SUPPORTED;
     }
 
     static int carried(Minecraft mc) {

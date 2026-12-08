@@ -5,6 +5,7 @@ import io.github.profetgit.profetsettings.ProfetSettings;
 import io.github.profetgit.profetsettings.Setting;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.TravelersLantern;
+import io.github.profetgit.travelerslantern.Unlit;
 import io.github.profetgit.travelerslantern.server.FreeLantern;
 //? if >=26.3 {
 import io.github.profetgit.travelerslantern.ui.PoolScene;
@@ -69,6 +70,7 @@ public final class BeltSettings {
         m.group(t("group.belt"),
             Setting.choice("leftSide", t("setting.leftSide"), t("setting.leftSide.desc"), new String[] {t("hip.left"), t("hip.right")},
                 () -> Config.get().leftSide ? 0 : 1, i -> Config.get().leftSide = i == 0, new Config().leftSide ? 0 : 1).preview("hip"),
+            range("size", 50, 200, c -> c.size, (c, v) -> c.size = v).format(v -> v + "%").preview("hip"),
             bool("showLantern", c -> c.showLantern, (c, v) -> c.showLantern = v).preview("model"),
             bool("freeLantern", c -> c.freeLantern, (c, v) -> setFree(v)).preview("free"));
         m.group(t("group.sound"),
@@ -80,6 +82,11 @@ public final class BeltSettings {
             bool("smoothLight", c -> c.smoothLight, (c, v) -> c.smoothLight = v).preview("smooth"),
             range("lightUpdatesPerSecond", 20, 60, c -> c.lightUpdatesPerSecond, (c, v) -> c.lightUpdatesPerSecond = v)
                 .format(v -> I18n.get(TravelersLantern.MOD_ID + ".per_second", v)).preview("smooth"));
+        if (Unlit.SUPPORTED) {
+            m.group(t("group.keys"),
+                Setting.keybind("keyToggle", t("setting.keyToggle"), t("setting.keyToggle.desc"), Keys.TOGGLE),
+                Setting.keybind("keyFlame", t("setting.keyFlame"), t("setting.keyFlame.desc"), Keys.FLAME));
+        }
         preset(m, t("preset.default"), Map.of());
         preset(m, t("preset.quiet"), Map.of("clinks", false));
         preset(m, t("preset.performance"), Map.of("smoothLight", false));

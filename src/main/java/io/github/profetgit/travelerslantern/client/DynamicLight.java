@@ -78,9 +78,58 @@ public final class DynamicLight {
     }
 
     public static boolean enabled() {
-        return Config.get().clientLight && Config.get().smoothLight;
+        return Config.get().clientLight && Config.get().smoothLight && !hookFailed;
     }
 
+    /**
+     * Safety net for a game where another mod builds chunk meshes without asking the block-light hooks (the players
+     * who only saw mobs lit): the own lantern is lit and has had sections rebuilt next to it, on ground, for HOOK_WAIT
+     * seconds, and not one mesh light lookup reached a hook. Then this client lights with light blocks instead, as if
+     * smooth light were off, until the game restarts.
+     */
+    static final double HOOK_WAIT = 4;
+    static final boolean NO_BLOCK_HOOK = Boolean.getBoolean("travelers_lantern.test.noBlockHook");
+    private static volatile long meshLookups;
+    private static volatile boolean hookFailed;
+    private static long meshSeen;
+    private static double waitSince = Double.NaN;
+
+    /** Every hook that lights chunk-mesh blocks calls this first; false only with the test switch that makes them do nothing. */
+    public static boolean meshHook() {
+        if (NO_BLOCK_HOOK) return false;
+        meshLookups++;
+        return true;
+    }
+
+    /** Test hook: the safety net has switched this client to light blocks. */
+    public static boolean hookFailed() {
+        return hookFailed;
+    }
+
+    private static void watchHooks(Minecraft mc, boolean lit, boolean requested) {
+        long now = meshLookups;
+        if (!lit || now != meshSeen) {
+            meshSeen = now;
+            waitSince = Double.NaN;
+            return;
+        }
+        if (Double.isNaN(waitSince)) {
+            if (requested && onGround(mc)) waitSince = clock;
+            return;
+        }
+        if (clock - waitSince < HOOK_WAIT) return;
+        hookFailed = true;
+        waitSince = Double.NaN;
+        io.github.profetgit.travelerslantern.TravelersLantern.LOG.warn("Traveler's Lantern: no chunk light lookup reached the smooth light for {} s with the lantern lit; another mod builds the meshes itself. Using light blocks instead.", HOOK_WAIT);
+    }
+
+    private static boolean onGround(Minecraft mc) {
+        BlockPos p = mc.player.blockPosition();
+        for (int k = 1; k <= 3; k++) if (!mc.level.getBlockState(p.below(k)).isAir()) return true;
+        return false;
+    }
+
+    private static volatile int tint = 0xFFC766;
     private static double lastUpdate;
 
     /** Client tick: at 20 updates a second (the light's rate setting), follow the lanterns. */
@@ -115,13 +164,18 @@ public final class DynamicLight {
         Vec3 cam = mc.gameRenderer.mainCamera().position();
         float dt = Double.isNaN(lastAmbient) ? 1 : (float) Math.min(1, clock - lastAmbient);
         lastAmbient = clock;
+        boolean tinted = false;
         if (enabled) {
             for (Player p : lv.players()) {
                 if (p.isSpectator() || !p.isAlive()) continue;
                 ItemStack belt = BeltClient.beltOf(p);
-                if (belt.isEmpty()) continue;
+                if (belt.isEmpty() || BeltClient.unlit(p)) continue;
                 int base = Lanterns.light(belt);
                 if (base <= 0) continue;
+                if (p == mc.player || !tinted) {
+                    tint = rgbOf(Lanterns.color(belt));
+                    tinted = true;
+                }
                 Vec3 at = Swing.bobOf(p.getId());
                 Vec3 wearer = at == null ? null : Swing.wearerOf(p.getId());
                 if (at == null) at = estimate(p);
@@ -179,6 +233,7 @@ public final class DynamicLight {
         }
         sources = pack;
         on = pack.length > 0;
+        if (mc.player != null) watchHooks(mc, seen.containsKey(mc.player.getId()), !dirty.isEmpty());
         int others = seen.size() - (mc.player != null && seen.containsKey(mc.player.getId()) ? 1 : 0);
         mostOthers = Math.max(mostOthers, others);
         if (!dirty.isEmpty()) {
@@ -294,8 +349,41 @@ public final class DynamicLight {
         return raise(packed, atFace(x, y, z, nx, ny, nz));
     }
 
+    /**
+     * Colorful Lighting (Sodium/Embeddium edition, 1.20.1 Forge) packs a light as red | green << 8 | sky << 16 | blue << 20
+     * with 15 in the top four bits; vanilla's packed light never has them set. The lantern's colour joins it per channel.
+     */
+    public static boolean colored(int packed) {
+        return !NO_COLOR && packed >>> 28 == 15;
+    }
+
+    private static int rgbOf(float[] c) {
+        float m = Math.max(c[0], Math.max(c[1], c[2]));
+        if (m <= 0) return 0xFFFFFF;
+        return Math.round(c[0] / m * 255) << 16 | Math.round(c[1] / m * 255) << 8 | Math.round(c[2] / m * 255);
+    }
+
+    static final boolean NO_COLOR = Boolean.getBoolean("travelers_lantern.test.noColor");
+    /** Test hook: colored packed lights the lantern was merged into. */
+    public static volatile long coloredMerges;
+
+    private static int mixColored(int packed, int rgb, float level) {
+        coloredMerges++;
+        float k = Math.min(1F, level / 15F);
+        int r = Math.max(packed & 0xFF, Math.round((rgb >> 16 & 255) * k));
+        int g = Math.max(packed >>> 8 & 0xFF, Math.round((rgb >> 8 & 255) * k));
+        int b = Math.max(packed >>> 20 & 0xFF, Math.round((rgb & 255) * k));
+        return (packed & 0xF00F0000) | r | g << 8 | b << 20;
+    }
+
+    /** A colored packed light with a lit lantern's glow (block level 0 to 15, its colour) on a model drawn by hand. */
+    public static int glow(int packed, int level, float[] rgb) {
+        return mixColored(packed, rgbOf(rgb), level);
+    }
+
     private static int raise(int packed, float level) {
         if (level <= 0) return packed;
+        if (colored(packed)) return mixColored(packed, tint, level);
         int dyn = Math.min(240, Math.round(level * 16));
         return (packed & 0xFFFF) >= dyn ? packed : (packed & 0xFFFF0000) | dyn;
     }

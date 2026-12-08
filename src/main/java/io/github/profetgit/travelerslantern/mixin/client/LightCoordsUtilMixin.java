@@ -26,6 +26,7 @@ public abstract class LightCoordsUtilMixin {
         if (!DynamicLight.active() || !(level instanceof ClientLevel || level instanceof RenderSectionRegion || io.github.profetgit.travelerslantern.Compat.worldView(level))) return packed;
         // vanilla's smooth-lighting blend treats a corner cell with no light (inside a block) as missing and uses the face's own light; a lantern's light inside solid blocks would flip that at the edge of its reach, popping the dark corners
         if (io.github.profetgit.travelerslantern.Compat.solid(state, level, pos)) return packed;
+        if (level instanceof RenderSectionRegion && !DynamicLight.meshHook()) return packed;
         return DynamicLight.apply(packed, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 }
@@ -47,6 +48,7 @@ public abstract class LightCoordsUtilMixin {
     private static int travelerslantern$dynamic(int packed, LevelRenderer.BrightnessGetter getter, BlockAndLightGetter level, BlockState state, BlockPos pos) {
         if (!DynamicLight.active() || !(level instanceof ClientLevel || level instanceof RenderSectionRegion || io.github.profetgit.travelerslantern.Compat.worldView(level))) return packed;
         if (io.github.profetgit.travelerslantern.Compat.solid(state, level, pos)) return packed;
+        if (level instanceof RenderSectionRegion && !DynamicLight.meshHook()) return packed;
         return DynamicLight.apply(packed, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 }
@@ -69,6 +71,7 @@ public abstract class LightCoordsUtilMixin {
         if (!DynamicLight.active() || !(level instanceof ClientLevel || level instanceof RenderSectionRegion || io.github.profetgit.travelerslantern.Compat.worldView(level))) return packed;
         // vanilla's smooth-lighting blend treats a corner cell with no light (inside a block) as missing and uses the face's own light; a lantern's light inside solid blocks would flip that at the edge of its reach, popping the dark corners
         if (io.github.profetgit.travelerslantern.Compat.solid(state, level, pos)) return packed;
+        if (level instanceof RenderSectionRegion && !DynamicLight.meshHook()) return packed;
         return DynamicLight.apply(packed, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 }

@@ -92,10 +92,10 @@ public final class PreviewRig {
                 new Swing.Box(parts[left ? 5 : 4], 0, 6F / 16, 0, 2F / 16, 6F / 16, 2F / 16, left ? 1 : -1)
             };
             Quaternionf q = swing.previewStep((i + 3.0 * n) / FPS, m.yaw(), m.x(), 0, m.z(), hook, world, boxes,
-                BeltLayer.LENGTH, BeltLayer.RADIUS, m.walked() * 20 * SPEED * 0.6662, SPEED * m.amount(), side);
+                BeltLayer.length(), BeltLayer.radius(), m.walked() * 20 * SPEED * 0.6662, SPEED * m.amount(), side);
             if (i < 0) continue;
             Matrix4f lantern = new Matrix4f().translate((float) m.x(), 0, (float) m.z()).mul(hook).rotate(q).rotateX((float) Math.PI)
-                .scale(BeltLayer.SCALE).translate(-0.5F, -1, -0.5F);
+                .scale(BeltLayer.scale()).translate(-0.5F, -1, -0.5F);
             out[i] = new Frame(m, lantern, new Vector3f((float) swing.bx, (float) swing.by, (float) swing.bz), (float) swing.previewBump());
         }
         return out;
