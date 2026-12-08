@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.20 — 2026-12-08
+
+- New: a key to put the lantern out and light it again. It has no key until you pick one. The unlit lantern is made from your resource pack's own lantern.
+- New: both lantern keys are in the mod's settings screen and have their own "Traveler's Lantern" group in Controls.
+- New: a lantern size setting, 50% to 200%.
+- Fixed: with Colorful Lighting (Sodium/Embeddium edition, 1.20.1), the lantern's light came out red and disappeared near torches.
+- Fixed: the lantern was invisible on the belt with resource packs that leave the lantern's block shape empty (1.21.1 and 1.20.1).
+- Fixed: light shown by the server went out in a ladder shaft walled in on all sides.
+- If another mod keeps blocks from picking up the lantern's light, the game now switches to simple light blocks by itself.
+
 ## 0.4.13 — 2026-12-07
 
 - Fixed: turning the camera while standing still made the lantern swing hard (a quick look round, also with Epic Fight). The lantern now goes round with your body and only sways a little, settling in about half a second. Walking, stopping and jumping swing as before.

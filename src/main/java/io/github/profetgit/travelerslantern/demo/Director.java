@@ -585,7 +585,7 @@ public final class Director {
                 check("drawn", drawn > 0, drawn + " lantern draws");
                 boolean listed = java.util.Arrays.asList(mc.options.keyMappings).contains(Keys.TOGGLE);
                 String label = net.minecraft.network.chat.Component.translatable(Keys.TOGGLE.getName()).getString();
-                check("key", listed && label.startsWith("Traveler's Lantern"), "in Controls " + listed + ", named '" + label + "', bound to " + Keys.TOGGLE.getTranslatedKeyMessage().getString());
+                check("key", listed && label.equals("Hang / take off"), "in Controls " + listed + ", named '" + label + "', bound to " + Keys.TOGGLE.getTranslatedKeyMessage().getString());
                 // this client draws the light itself: the server lights the cell but shows it no light block
                 onServer(mc, "light", sp -> Lights.cellOf(sp.getUUID()) != null && Lights.smooth(sp.getUUID()) && Lights.shownTo(sp.getUUID()) == 0
                     && !sp.level().getBlockState(Lights.cellOf(sp.getUUID())).is(Blocks.LIGHT),

@@ -32,7 +32,7 @@ final class UnlitScene {
             return;
         }
         if (t == 0) {
-            Keys.FLAME.setKey(InputConstants.getKey("key.keyboard.k"));
+            Keys.FLAME.setKey(InputConstants.getKey("key.keyboard.apostrophe"));
             KeyMapping.resetMapping();
         }
         if (t == 10 && BeltClient.beltOf(mc.player).isEmpty()) KeyMapping.click(Keys.TOGGLE.getDefaultKey());
@@ -79,7 +79,7 @@ final class UnlitScene {
     }
 
     private static void press() {
-        KeyMapping.click(InputConstants.getKey("key.keyboard.k"));
+        KeyMapping.click(InputConstants.getKey("key.keyboard.apostrophe"));
     }
 
     private static long draws() {
