@@ -1,9 +1,12 @@
 package io.github.profetgit.travelerslantern.mixin;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -36,6 +39,10 @@ public final class MixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         String name = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+        // the layout declares a uniform that every terrain draw must then bind (Vulkan throws otherwise), so both go in only
+        // with a draw to bind it in; and a @Shadow field that is gone crashes the game, whatever the injector's require says
+        if (name.equals("SodiumTerrainBindMixin")) return hasTerrainDraw();
+        if (name.equals("SodiumTerrainLayoutMixin")) return hasTerrainDraw() && hasField(targetClassName, "LIGHT_GROUP");
         boolean old = name.startsWith("SodiumLegacy") || name.startsWith("Embeddium");
         if (!old && !name.startsWith("SodiumFlat") && !name.startsWith("SodiumSmooth")) return true;
         String wanted = old ? OLD : name.endsWith("MixinB") ? TWO_DIRECTIONS : THREE_DIRECTIONS;
@@ -43,6 +50,33 @@ public final class MixinPlugin implements IMixinConfigPlugin {
             ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);
             for (MethodNode m : node.methods) {
                 if (m.name.equals("calculate") && wanted.equals(shape(m.desc))) return true;
+            }
+        } catch (Throwable absent) {
+        }
+        return false;
+    }
+
+    private static boolean hasField(String target, String field) {
+        try {
+            return MixinService.getService().getBytecodeProvider().getClassNode(target).fields.stream().anyMatch(f -> f.name.equals(field));
+        } catch (Throwable absent) {
+            // not this version's (or Sodium is not installed): the placeholder mixin has nothing to apply
+            return false;
+        }
+    }
+
+    /** The bind mixin's target: a render with one RenderPass (its @Local) that asks RenderSystem for the pipeline. */
+    private static boolean hasTerrainDraw() {
+        try {
+            ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode("net.caffeinemc.mods.sodium.client.render.chunk.DefaultChunkRenderer");
+            for (MethodNode m : node.methods) {
+                if (!m.name.equals("render")) continue;
+                long passes = Arrays.stream(Type.getArgumentTypes(m.desc)).filter(t -> t.getClassName().equals("com.mojang.renderpearl.api.commands.RenderPass")).count();
+                if (passes != 1) continue;
+                for (AbstractInsnNode i : m.instructions) {
+                    if (i instanceof MethodInsnNode call && call.owner.equals("com/mojang/blaze3d/systems/RenderSystem") && call.name.equals("getCompiledPipeline")
+                            && call.desc.equals("(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;")) return true;
+                }
             }
         } catch (Throwable absent) {
         }

@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
  * position, so it stays smooth. Vertex positions are relative to the block.
  */
 public final class QuadLight {
-    /** Test hook: quads lit through a Sodium or Embeddium light pipeline while a lantern was on. */
+    /** Test hook (dev runs only): quads lit through a Sodium or Embeddium light pipeline within a lantern's reach. */
     public static volatile long quads;
 
     private QuadLight() {
@@ -15,8 +15,8 @@ public final class QuadLight {
 
     public static void apply(int[] lm, BlockPos pos, float x0, float y0, float z0, float x1, float y1, float z1,
                              float x2, float y2, float z2, float x3, float y3, float z3) {
-        if (!DynamicLight.meshHook()) return;
-        quads++;
+        if (!DynamicLight.meshHook() || !DynamicLight.reaches(pos.getX(), pos.getY(), pos.getZ())) return;
+        if (DynamicLight.COUNT) quads++;
         float ax = x1 - x0, ay = y1 - y0, az = z1 - z0;
         float bx = x2 - x0, by = y2 - y0, bz = z2 - z0;
         // the face normal from the winding (counter-clockwise seen from outside)

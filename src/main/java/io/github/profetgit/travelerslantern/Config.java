@@ -2,6 +2,7 @@ package io.github.profetgit.travelerslantern;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.SerializedName;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -30,9 +31,11 @@ public final class Config {
     public boolean smoothLight = true;
     /**
      * Client: how often smooth light follows a moving lantern (20 to 60 times a second). Each update rebuilds the chunk
-     * meshes around the lantern, so a higher rate looks smoother and costs more.
+     * meshes around the lantern, so a higher rate looks smoother and costs more. Saved as lightRate since 0.4.21, so old
+     * configs, which all had the previous default of 60 written in them, pick up the new one.
      */
-    public int lightUpdatesPerSecond = 60;
+    @SerializedName("lightRate")
+    public int lightUpdatesPerSecond = 20;
     /**
      * Client: the smooth light follows the light around it. In daylight or a lit room it glows softly (about half as
      * bright, a shorter reach); at night, underground and in the dark it is at full strength and reaches a bit farther.

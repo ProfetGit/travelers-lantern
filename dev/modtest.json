@@ -27,7 +27,9 @@
     "travelers_lantern.demo.cubes": "{cubes}",
     "travelers_lantern.test.noBlockHook": "{nohook}",
     "travelers_lantern.test.noColor": "{nocolor}",
-    "travelers_lantern.test.noFallback": "{nofallback}"
+    "travelers_lantern.test.noFallback": "{nofallback}",
+    "travelers_lantern.demo.perf": "{perf}",
+    "travelers_lantern.test.noShaderLight": "{noshader}"
   },
   "defaults": {
     "frames": "false",
@@ -53,7 +55,9 @@
     "cubes": "",
     "nohook": "",
     "nocolor": "",
-    "nofallback": ""
+    "nofallback": "",
+    "perf": "",
+    "noshader": ""
   },
   "world": "dev/demo/.work/world-{mc}",
   "world_fallback": "dev/demo/.work/world-26.3",
@@ -110,7 +114,8 @@
     "nohook",
     "colorlight",
     "emptymodel",
-    "unlit"
+    "unlit",
+    "shaderlook"
   ],
   "smoke": [
     "hang",
@@ -174,6 +179,17 @@
       "packs": [
         "FreshAnimations_*.zip",
         "FA+Player-*.zip"
+      ],
+      "shaders": true
+    },
+    "pack": {
+      "profile": {
+        "26.3": "Fabric 26.3"
+      },
+      "mods": [
+        "sodium-*.jar",
+        "iris-*.jar",
+        "fabric-api-*.jar"
       ],
       "shaders": true
     },
@@ -265,6 +281,15 @@
     "epicfight": {
       "jars": [
         "dev/demo/.work/epicfight/epic-fight-*-mc{mc}-*.jar"
+      ]
+    },
+    "ldl": {
+      "profile": {
+        "26.3": "Fabulously Optimized"
+      },
+      "mods": [
+        "lambdynamiclights-*.jar",
+        "fabric-api-*.jar"
       ]
     }
   },

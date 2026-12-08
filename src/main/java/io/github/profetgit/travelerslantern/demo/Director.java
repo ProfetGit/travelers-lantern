@@ -65,7 +65,7 @@ public final class Director {
     static final java.util.List<Float> stepLight = new java.util.ArrayList<>();
     /** Scenes played at midnight, where the lantern's light is at full strength. */
     static final java.util.Set<String> NO_FALLBACK = java.util.Set.of("light", "step", "wall_light", "climb");
-    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "nohook", "colorlight", "emptymodel", "unlit");
+    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "nohook", "colorlight", "emptymodel", "unlit", "lightperf", "shaderlook", "packswitch");
     /** Flicker: per tick, the biggest change of the lantern's light at fixed ground corners around the start spot. */
     static final java.util.List<Float> flicker = new java.util.ArrayList<>();
     static float[] flickerPrev;
@@ -221,6 +221,9 @@ public final class Director {
             case "mine" -> MineScene.LENGTH;
             case "climb" -> ClimbScene.LENGTH;
             case "nohook" -> NoHookScene.LENGTH;
+            case "lightperf" -> LightPerfScene.LENGTH;
+            case "shaderlook" -> ShaderLookScene.LENGTH;
+            case "packswitch" -> PackSwitchScene.LENGTH;
             case "colorlight" -> ColorScene.LENGTH;
             case "emptymodel" -> EmptyModelScene.LENGTH;
             case "unlit" -> UnlitScene.LENGTH;
@@ -271,6 +274,9 @@ public final class Director {
         if ("mine".equals(s)) MineScene.start(mc);
         if ("climb".equals(s)) ClimbScene.start(mc);
         if ("nohook".equals(s)) NoHookScene.start(mc);
+        if ("lightperf".equals(s)) LightPerfScene.start(mc);
+        if ("shaderlook".equals(s)) ShaderLookScene.start(mc);
+        if ("packswitch".equals(s)) PackSwitchScene.start(mc);
         if ("colorlight".equals(s)) ColorScene.start(mc);
         if ("emptymodel".equals(s)) EmptyModelScene.start(mc);
         if ("unlit".equals(s)) UnlitScene.start(mc);
@@ -457,6 +463,9 @@ public final class Director {
             case "mine" -> MineScene.tick(mc, t);
             case "climb" -> ClimbScene.tick(mc, t);
             case "nohook" -> NoHookScene.tick(mc, t);
+            case "lightperf" -> LightPerfScene.tick(mc, t);
+            case "shaderlook" -> ShaderLookScene.tick(mc, t);
+            case "packswitch" -> PackSwitchScene.tick(mc, t);
             case "colorlight" -> ColorScene.tick(mc, t);
             case "emptymodel" -> EmptyModelScene.tick(mc, t);
             case "unlit" -> UnlitScene.tick(mc, t);
@@ -658,8 +667,9 @@ public final class Director {
                 if (present("net.caffeinemc.mods.sodium.client.model.light.smooth.SmoothLightPipeline")
                         || present("me.jellysquid.mods.sodium.client.model.light.smooth.SmoothLightPipeline")
                         || present("org.embeddedt.embeddium.impl.model.light.smooth.SmoothLightPipeline")) {
-                    long q = io.github.profetgit.travelerslantern.client.QuadLight.quads;
-                    check("sodium", q > 0, q + " quads lit through Sodium's or Embeddium's pipeline");
+                    long q = io.github.profetgit.travelerslantern.client.QuadLight.quads, d = DynamicLight.shaderDraws;
+                    if (DynamicLight.shaderMode()) check("sodium", d > 0, d + " terrain draws with a lantern in the shader's block");
+                    else check("sodium", q > 0, q + " quads lit through Sodium's or Embeddium's pipeline");
                 }
                 if (shadersOn()) {
                     check("iris", BeltClient.irisHeld > 0, BeltClient.irisHeld + " updates where the shader's off-hand light was the belt lantern");
@@ -668,7 +678,9 @@ public final class Director {
                 }
                 long moved = DynamicLight.busyTicks - busyAtWalkEnd;
                 check("still_is_free", moved == 0, moved + " light rebuilds while standing still after the walk");
-                check("walk_rebuilds", busyAtWalkEnd - busyAtStart > 10, (busyAtWalkEnd - busyAtStart) + " ticks rebuilt light while walking ("
+                if (DynamicLight.shaderMode()) check("walk_rebuilds", busyAtWalkEnd == busyAtStart && DynamicLight.shaderUpdates > 100,
+                    (busyAtWalkEnd - busyAtStart) + " ticks rebuilt light while walking, " + DynamicLight.shaderUpdates + " per-frame light updates");
+                else check("walk_rebuilds", busyAtWalkEnd - busyAtStart > 10, (busyAtWalkEnd - busyAtStart) + " ticks rebuilt light while walking ("
                     + DynamicLight.rebuilt + " sections so far)");
             }
             case "off" -> {
@@ -693,6 +705,8 @@ public final class Director {
             case "mine" -> MineScene.end(mc);
             case "climb" -> ClimbScene.end(mc);
             case "nohook" -> NoHookScene.end(mc);
+            case "lightperf" -> LightPerfScene.end(mc);
+            case "shaderlook" -> ShaderLookScene.end(mc);
             case "colorlight" -> ColorScene.end(mc);
             case "emptymodel" -> EmptyModelScene.end(mc);
             case "unlit" -> UnlitScene.end(mc);
@@ -811,6 +825,7 @@ public final class Director {
     /** Side-on follow camera (CameraMixin, after the game placed its third-person camera). */
     public static double[] camera(Entity e, float partial) {
         if (!recording || e != Minecraft.getInstance().player || "mine".equals(SCENES[scene])) return null;
+        if ("shaderlook".equals(SCENES[scene])) return ShaderLookScene.camera();
         if ("fixed".equals(CAM)) {
             // still, above the walk's lantern side, looking down at the ground the light slides over
             double dx = 0, dy = -3.2, dz = 6.5;
@@ -866,6 +881,7 @@ public final class Director {
         Path dir = OUT.resolve(SCENES[scene]);
         int n = frame++;
         if ("extra".equals(SCENES[scene])) ExtraDraw.onFrame(mc, sceneTick);
+        if ("lightperf".equals(SCENES[scene])) LightPerfScene.onFrame();
         float partial = io.github.profetgit.travelerslantern.Compat.partialTick(mc);
         double[] sw = Swing.debug(mc.player.getId());
         String line = n + " " + System.nanoTime() + " " + sceneTick + " " + f(partial);

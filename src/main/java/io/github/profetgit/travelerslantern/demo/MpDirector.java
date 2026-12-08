@@ -89,7 +89,8 @@ final class MpDirector {
         if (t == 90) Director.release(mc);
         if (t == 110) {
             lightCheck(mc, serverMod, "light_moved");
-            check(mc, "rebuilt", io.github.profetgit.travelerslantern.client.DynamicLight.busyTicks > 10,
+            check(mc, "rebuilt", io.github.profetgit.travelerslantern.client.DynamicLight.shaderMode()
+                    ? io.github.profetgit.travelerslantern.client.DynamicLight.shaderDraws > 10 : io.github.profetgit.travelerslantern.client.DynamicLight.busyTicks > 10,
                 io.github.profetgit.travelerslantern.client.DynamicLight.busyTicks + " ticks rebuilt the light, "
                     + io.github.profetgit.travelerslantern.client.DynamicLight.rebuilt + " sections");
         }

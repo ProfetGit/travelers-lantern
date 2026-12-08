@@ -40,7 +40,12 @@
     "client.compat.SodiumFlatLightPipelineMixinB",
     "client.compat.SodiumLegacyLightPipelineMixin",
     "client.compat.SodiumSmoothLightPipelineMixin",
-    "client.compat.SodiumSmoothLightPipelineMixinB"
+    "client.compat.SodiumSmoothLightPipelineMixinB",
+    "client.shader.PipelineCacheMixin",
+    "client.shader.SodiumStealMixin",
+    "client.shader.SodiumTerrainBindMixin",
+    "client.shader.SodiumTerrainLayoutMixin",
+    "client.shader.TerrainUploadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -26,7 +26,7 @@ final class PreviewShots {
         frames("knock", "clinks", "clink", () -> {}, 1300, 1700);
         frames("smooth", "smoothLight", "smooth", () -> {}, 500, 1000);
         frames("smooth-off", "smoothLight", "smooth", () -> Config.get().smoothLight = false, 500, 1000);
-        frames("smooth-rate", "lightUpdatesPerSecond", "smooth", () -> Config.get().lightUpdatesPerSecond = 20, 500, 1000);
+        frames("smooth-rate", "lightUpdatesPerSecond", "smooth", () -> Config.get().lightUpdatesPerSecond = 60, 500, 1000);
     }
 
     private static void frames(String name, String key, String kind, Runnable set, int from, int length) {
@@ -56,7 +56,7 @@ final class PreviewShots {
         add("day-full", "softInDaylight", "daylight", () -> {}, 800, 5300);
         add("smooth", "smoothLight", "smooth", () -> {}, 700, 1100);
         add("smooth-off", "smoothLight", "smooth", () -> Config.get().smoothLight = false, 700, 1100);
-        add("smooth-rate", "lightUpdatesPerSecond", "smooth", () -> Config.get().lightUpdatesPerSecond = 20, 700);
+        add("smooth-rate", "lightUpdatesPerSecond", "smooth", () -> Config.get().lightUpdatesPerSecond = 60, 700);
     }
 
     private static void add(String name, String key, String kind, Runnable set, int... times) {
@@ -78,7 +78,7 @@ final class PreviewShots {
         c.clientLight = true;
         c.softInDaylight = false;
         c.smoothLight = true;
-        c.lightUpdatesPerSecond = 60;
+        c.lightUpdatesPerSecond = 20;
     }
 
     // the shared screen drops its preview pane in a small window

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.22 — 2026-12-08
+
+- Performance: the lantern's smooth light does much less work while you move (about a third of before when walking, a quarter when sprinting). It now updates 20 times a second by default; "Light updates" in the settings goes back up to 60.
+- Performance, 26.3 Fabric with Sodium and no shader pack: the light is now drawn by the graphics card. It costs next to nothing and moves every frame.
+
 ## 0.4.20 — 2026-12-08
 
 - New: a key to put the lantern out and light it again. It has no key until you pick one. The unlit lantern is made from your resource pack's own lantern.

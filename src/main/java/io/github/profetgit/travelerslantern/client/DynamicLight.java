@@ -1,5 +1,6 @@
 package io.github.profetgit.travelerslantern.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
@@ -9,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -19,11 +21,14 @@ import net.minecraft.world.phys.Vec3;
  * it is added (as the brighter of the two) wherever the game looks up block light: chunk meshes (vanilla through
  * LightCoordsUtil, Sodium per vertex), entities, particles and block entities. The level may be fractional: the
  * lightmap's block coordinate has sixteenths. Meshes only take light when they are built, so the chunk sections a
- * lantern's light touches are rebuilt whenever it moves, up to lightUpdatesPerSecond times a second (60: measured on a
- * patch of ground the light slides over, the biggest brightness step was 5.3 levels of 255 with light blocks, 3.0 at 20
- * updates a second and 2.1 at 60); with r = 7.5 that is at most 2×2×2 sections per lantern, and a lantern far from the
- * camera waits for a bigger move. Light passes through walls, as in other dynamic light mods; Sodium's per-vertex light skips
+ * lantern's light touches are rebuilt whenever it moves, up to lightUpdatesPerSecond times a second (20 by default:
+ * measured on a patch of ground the light slides over, the biggest brightness step was 5.3 levels of 255 with light
+ * blocks, 3.0 at 20 updates a second and 2.1 at 60, which costs up to three times the rebuilds), and a lantern far from
+ * the camera waits for a bigger move. Light passes through walls, as in other dynamic light mods; Sodium's per-vertex light skips
  * faces turned away from the lantern.
+ * Shader mode (26.3 Fabric with Sodium, no shader pack; see LanternShader): the terrain shader draws the same light per
+ * pixel, so the sources move every frame and no section is rebuilt or meshed with lantern light. Entities, particles and
+ * block entities still ask this class.
  * Adaptive light (config softInDaylight, off by default): the world's own light at the lantern (sky light minus the time of day and the
  * weather, or block light from torches) sets how strong it is. Around light 12 and up (daylight, a lit room) it gives
  * DIM of its level over DIM_REACH of its radius; below about 4 (night, caves) full level over DARK_REACH. It eases
@@ -53,7 +58,9 @@ public final class DynamicLight {
 
     /** STRIDE floats per lantern (see STRIDE): read by the chunk-building threads, replaced (never changed) each tick. */
     private static volatile float[] sources = new float[0];
-    private static final Int2ObjectOpenHashMap<Lit> LIT = new Int2ObjectOpenHashMap<>();
+    static final Int2ObjectOpenHashMap<Lit> LIT = new Int2ObjectOpenHashMap<>();
+    private static final Int2ObjectOpenHashMap<Lit> SEEN = new Int2ObjectOpenHashMap<>();
+    private static final LongOpenHashSet DIRTY = new LongOpenHashSet();
     private static ClientLevel level;
     private static volatile boolean on;
     /** Test hooks: sections marked for a rebuild so far, updates that rebuilt anything, most other players' lanterns lit at once. */
@@ -71,7 +78,12 @@ public final class DynamicLight {
     private static double clock;
     private static double lastAmbient = Double.NaN;
 
-    private record Lit(double x, double y, double z, float level, float radius, double wearerX, double wearerZ) {
+    private static volatile boolean shaderMode;
+    private static boolean stealing;
+    /** Test hooks: terrain draws in shader mode with a lantern in them; per-frame update cost (dev runs only). */
+    public static long shaderDraws, shaderUpdates, shaderNanos, shaderBytes;
+
+    record Lit(double x, double y, double z, float level, float radius, double wearerX, double wearerZ) {
     }
 
     private DynamicLight() {
@@ -89,15 +101,17 @@ public final class DynamicLight {
      */
     static final double HOOK_WAIT = 4;
     static final boolean NO_BLOCK_HOOK = Boolean.getBoolean("travelers_lantern.test.noBlockHook");
-    private static volatile long meshLookups;
+    private static volatile boolean meshCalled;
     private static volatile boolean hookFailed;
-    private static long meshSeen;
+    /** Dev runs only count what the hooks did: a shared counter written by every chunk-building thread costs time. */
+    static final boolean COUNT = System.getProperty("travelers_lantern.demo") != null;
     private static double waitSince = Double.NaN;
 
     /** Every hook that lights chunk-mesh blocks calls this first; false only with the test switch that makes them do nothing. */
     public static boolean meshHook() {
-        if (NO_BLOCK_HOOK) return false;
-        meshLookups++;
+        // in shader mode a chunk mesh gets no lantern light; what the render thread draws itself (moving blocks) still does
+        if (NO_BLOCK_HOOK || shaderMode && (stealing || !RenderSystem.isOnRenderThread())) return false;
+        if (!meshCalled) meshCalled = true;
         return true;
     }
 
@@ -107,9 +121,9 @@ public final class DynamicLight {
     }
 
     private static void watchHooks(Minecraft mc, boolean lit, boolean requested) {
-        long now = meshLookups;
-        if (!lit || now != meshSeen) {
-            meshSeen = now;
+        boolean called = meshCalled;
+        if (called) meshCalled = false;
+        if (!lit || called) {
             waitSince = Double.NaN;
             return;
         }
@@ -134,17 +148,62 @@ public final class DynamicLight {
 
     /** Client tick: at 20 updates a second (the light's rate setting), follow the lanterns. */
     public static void tick(Minecraft mc) {
-        if (Config.get().lightUpdatesPerSecond <= 20) update(mc);
+        if (!shaderMode && Config.get().lightUpdatesPerSecond <= 20) update(mc);
     }
 
     /** Every frame: at a higher rate setting, follow the lanterns up to that many times a second. */
     public static void frame(Minecraft mc) {
         clock += Math.min(0.25, io.github.profetgit.travelerslantern.Compat.realtimeDeltaTicks(mc) / 20.0);
         int rate = Config.get().lightUpdatesPerSecond;
-        if (rate <= 20) return;
+        if (shaderMode || rate <= 20) return;
         if (clock - lastUpdate < 1.0 / rate - 0.0005) return;
         lastUpdate = clock;
         update(mc);
+    }
+
+    public static boolean shaderMode() {
+        return shaderMode;
+    }
+
+    /** The render thread is building a chunk mesh itself (Sodium takes a queued job when it cannot wait for it). */
+    public static void stealing(boolean now) {
+        stealing = now;
+    }
+
+    /** On a change of mode the meshes with lantern light baked in are rebuilt once, or the lanterns' sections are again. */
+    static void shaderMode(Minecraft mc, boolean on) {
+        if (on == shaderMode) return;
+        shaderMode = on;
+        if (on && mc.level == level) {
+            for (Lit l : LIT.values()) sections(l.x(), l.y(), l.z(), l.radius(), DIRTY);
+            rebuild(mc);
+        }
+        LIT.clear();
+    }
+
+    /** Shader mode, once a frame: following the lanterns costs no rebuild. */
+    static void shaderFrame(Minecraft mc) {
+        if (!COUNT) {
+            update(mc);
+            return;
+        }
+        var threads = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        long bytes = threads.getCurrentThreadAllocatedBytes(), start = System.nanoTime();
+        update(mc);
+        shaderNanos += System.nanoTime() - start;
+        shaderBytes += threads.getCurrentThreadAllocatedBytes() - bytes;
+        shaderUpdates++;
+    }
+
+    private static void rebuild(Minecraft mc) {
+        if (DIRTY.isEmpty()) return;
+        busyTicks++;
+        for (var i = DIRTY.iterator(); i.hasNext(); ) {
+            long s = i.nextLong();
+            mc.levelExtractor.setSectionDirty(SectionPos.x(s), SectionPos.y(s), SectionPos.z(s));
+            rebuilt++;
+        }
+        DIRTY.clear();
     }
 
     /** Gather every belt lantern this client can see and rebuild the sections whose light changed. */
@@ -158,9 +217,12 @@ public final class DynamicLight {
             sources = new float[0];
         }
         if (lv == null) return;
-        boolean enabled = enabled();
-        LongOpenHashSet dirty = new LongOpenHashSet();
-        Int2ObjectOpenHashMap<Lit> seen = new Int2ObjectOpenHashMap<>();
+        boolean enabled = enabled(), shader = shaderMode;
+        LongOpenHashSet dirty = DIRTY;
+        Int2ObjectOpenHashMap<Lit> seen = SEEN;
+        dirty.clear();
+        seen.clear();
+        float partial = shader ? io.github.profetgit.travelerslantern.Compat.partialTick(mc) : 1;
         Vec3 cam = mc.gameRenderer.mainCamera().position();
         float dt = Double.isNaN(lastAmbient) ? 1 : (float) Math.min(1, clock - lastAmbient);
         lastAmbient = clock;
@@ -172,14 +234,14 @@ public final class DynamicLight {
                 if (belt.isEmpty() || BeltClient.unlit(p)) continue;
                 int base = Lanterns.light(belt);
                 if (base <= 0) continue;
-                if (p == mc.player || !tinted) {
+                if (!shader && (p == mc.player || !tinted)) {
                     tint = rgbOf(Lanterns.color(belt));
                     tinted = true;
                 }
                 Vec3 at = Swing.bobOf(p.getId());
                 Vec3 wearer = at == null ? null : Swing.wearerOf(p.getId());
-                if (at == null) at = estimate(p);
-                if (wearer == null) wearer = p.position();
+                if (at == null) at = shader ? estimate(p, partial) : estimate(p);
+                if (wearer == null) wearer = shader ? p.getPosition(partial) : p.position();
                 // the light's height trails the lantern a little (LIFT seconds), so a jump or a step up eases the light
                 // over the new ground instead of snapping it; a teleport-sized move snaps
                 float hy = HEIGHT.getOrDefault(p.getId(), (float) at.y);
@@ -199,7 +261,9 @@ public final class DynamicLight {
                 Lit was = LIT.get(p.getId());
                 // a lantern far from the camera shows little of its motion: it waits for a bigger move (fewer rebuilds)
                 double move = at.distanceToSqr(cam) > FAR * FAR ? FAR_MOVE : MOVE;
-                if (was == null || Math.abs(was.level() - light) > LEVEL_STEP || sq(was.x() - at.x, was.y() - at.y, was.z() - at.z) > move * move) {
+                if (shader) {
+                    seen.put(p.getId(), new Lit(at.x, at.y, at.z, light, radius, wearer.x, wearer.z));
+                } else if (was == null || Math.abs(was.level() - light) > LEVEL_STEP || sq(was.x() - at.x, was.y() - at.y, was.z() - at.z) > move * move) {
                     if (was != null) sections(was.x(), was.y(), was.z(), was.radius(), dirty);
                     sections(at.x, at.y, at.z, radius, dirty);
                     seen.put(p.getId(), new Lit(at.x, at.y, at.z, light, radius, wearer.x, wearer.z));
@@ -209,7 +273,7 @@ public final class DynamicLight {
             }
         }
         // lanterns that went away (taken off, out of sight, the mod's light turned off) take their light along
-        for (var e : LIT.int2ObjectEntrySet()) {
+        if (!shader) for (var e : LIT.int2ObjectEntrySet()) {
             if (!seen.containsKey(e.getIntKey())) {
                 Lit was = e.getValue();
                 sections(was.x(), was.y(), was.z(), was.radius(), dirty);
@@ -233,16 +297,11 @@ public final class DynamicLight {
         }
         sources = pack;
         on = pack.length > 0;
-        if (mc.player != null) watchHooks(mc, seen.containsKey(mc.player.getId()), !dirty.isEmpty());
+        if (shader) waitSince = Double.NaN;
+        else if (mc.player != null) watchHooks(mc, seen.containsKey(mc.player.getId()), !dirty.isEmpty());
         int others = seen.size() - (mc.player != null && seen.containsKey(mc.player.getId()) ? 1 : 0);
         mostOthers = Math.max(mostOthers, others);
-        if (!dirty.isEmpty()) {
-            busyTicks++;
-            for (long s : dirty) {
-                mc.levelExtractor.setSectionDirty(SectionPos.x(s), SectionPos.y(s), SectionPos.z(s));
-                rebuilt++;
-            }
-        }
+        rebuild(mc);
     }
 
     /**
@@ -287,16 +346,48 @@ public final class DynamicLight {
 
     /** Where a lantern hangs on a player the swing hasn't simulated yet (not drawn this frame): the hip. */
     static Vec3 estimate(Player p) {
-        double yaw = Math.toRadians(p.yBodyRot), side = Config.get().leftSide ? 0.3 : -0.3;
-        return p.position().add(Math.cos(yaw) * side, p.getBbHeight() * 0.32, Math.sin(yaw) * side);
+        return hip(p, p.position(), p.yBodyRot);
     }
 
-    /** Every section a lantern's light touches (it is 0 at r, so a vertex on the sphere gets nothing). */
+    /** The same between ticks, for a light that moves every frame. */
+    private static Vec3 estimate(Player p, float partial) {
+        return hip(p, p.getPosition(partial), Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot));
+    }
+
+    private static Vec3 hip(Player p, Vec3 feet, float bodyRot) {
+        double yaw = Math.toRadians(bodyRot), side = Config.get().leftSide ? 0.3 : -0.3;
+        return feet.add(Math.cos(yaw) * side, p.getBbHeight() * 0.32, Math.sin(yaw) * side);
+    }
+
+    /**
+     * Every section a lantern's light touches (it is 0 at r, so a vertex on the sphere gets nothing). A section's mesh
+     * also asks for the light at the middle of the cells just outside it, half a block out.
+     */
     private static void sections(double x, double y, double z, double r, LongOpenHashSet out) {
-        int x0 = SectionPos.blockToSectionCoord(Math.floor(x - r)), x1 = SectionPos.blockToSectionCoord(Math.floor(x + r));
-        int y0 = SectionPos.blockToSectionCoord(Math.floor(y - r)), y1 = SectionPos.blockToSectionCoord(Math.floor(y + r));
-        int z0 = SectionPos.blockToSectionCoord(Math.floor(z - r)), z1 = SectionPos.blockToSectionCoord(Math.floor(z + r));
-        for (int sx = x0; sx <= x1; sx++) for (int sy = y0; sy <= y1; sy++) for (int sz = z0; sz <= z1; sz++) out.add(SectionPos.asLong(sx, sy, sz));
+        double m = r + 0.5;
+        int x0 = SectionPos.blockToSectionCoord(Math.floor(x - m)), x1 = SectionPos.blockToSectionCoord(Math.floor(x + m));
+        int y0 = SectionPos.blockToSectionCoord(Math.floor(y - m)), y1 = SectionPos.blockToSectionCoord(Math.floor(y + m));
+        int z0 = SectionPos.blockToSectionCoord(Math.floor(z - m)), z1 = SectionPos.blockToSectionCoord(Math.floor(z + m));
+        for (int sx = x0; sx <= x1; sx++) for (int sy = y0; sy <= y1; sy++) for (int sz = z0; sz <= z1; sz++) {
+            double dx = outside(x, sx * 16 - 0.5, sx * 16 + 16.5);
+            double dy = outside(y, sy * 16 - 0.5, sy * 16 + 16.5);
+            double dz = outside(z, sz * 16 - 0.5, sz * 16 + 16.5);
+            if (dx * dx + dy * dy + dz * dz < r * r) out.add(SectionPos.asLong(sx, sy, sz));
+        }
+    }
+
+    private static double outside(double v, double min, double max) {
+        return v < min ? min - v : v > max ? v - max : 0;
+    }
+
+    /** Whether any lantern's light can reach a block's model, which may stick out up to one block on every side. */
+    static boolean reaches(int x, int y, int z) {
+        float[] s = sources;
+        for (int i = 0; i < s.length; i += STRIDE) {
+            double dx = outside(s[i], x - 1, x + 2), dy = outside(s[i + 1], y - 1, y + 2), dz = outside(s[i + 2], z - 1, z + 2);
+            if (dx * dx + dy * dy + dz * dz < s[i + 4] * s[i + 4]) return true;
+        }
+        return false;
     }
 
     /** Light level (0 to 15, fractional) the lanterns give at a point. Safe from any thread. */
@@ -368,7 +459,7 @@ public final class DynamicLight {
     public static volatile long coloredMerges;
 
     private static int mixColored(int packed, int rgb, float level) {
-        coloredMerges++;
+        if (COUNT) coloredMerges++;
         float k = Math.min(1F, level / 15F);
         int r = Math.max(packed & 0xFF, Math.round((rgb >> 16 & 255) * k));
         int g = Math.max(packed >>> 8 & 0xFF, Math.round((rgb >> 8 & 255) * k));
