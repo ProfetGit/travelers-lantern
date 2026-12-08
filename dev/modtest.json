@@ -144,7 +144,7 @@
       ],
       "packs": [
         "FreshAnimations_*.zip",
-        "FA+Player-*.zip"
+        "FA+All_Extensions-*.zip"
       ]
     },
     "profile": {
@@ -161,7 +161,7 @@
       ],
       "packs": [
         "FreshAnimations_*.zip",
-        "FA+Player-*.zip"
+        "FA+All_Extensions-*.zip"
       ]
     },
     "shaders": {
@@ -178,7 +178,7 @@
       ],
       "packs": [
         "FreshAnimations_*.zip",
-        "FA+Player-*.zip"
+        "FA+All_Extensions-*.zip"
       ],
       "shaders": true
     },
