@@ -53,7 +53,12 @@ public final class BeltClient {
 
     public static void tick(Minecraft mc) {
         ClientPacketListener c = mc.getConnection();
+        //? if >=26.4 {
+        /*var command = c == null ? null : ((io.github.profetgit.travelerslantern.mixin.client.CommandBoxAccessor) c.commandSuggestions())
+            .travelerslantern$dispatcher().getRoot().getChild(TravelersLantern.COMMAND);
+        *///?} else {
         var command = c == null ? null : c.getCommands().getRoot().getChild(TravelersLantern.COMMAND);
+        //?}
         serverMod = command != null;
         serverSlot = serverMod && command.getChild(TravelersLantern.SLOT_COMMAND) != null;
         serverFree = serverMod && command.getChild(TravelersLantern.FREE_COMMAND) != null;

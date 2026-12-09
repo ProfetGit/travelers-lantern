@@ -21,6 +21,7 @@
     "client.ClientPacketListenerMixin",
     "client.ClientLanguageMixin",
     "client.ClientLevelMixin",
+    "client.CommandBoxAccessor",
     "client.GuiGraphicsAccessor",
     "client.KeyMappingAccessor",
     "client.EntityRenderDispatcherMixin",

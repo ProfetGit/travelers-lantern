@@ -15,6 +15,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Registers /travelerslantern without a loader API (the same on every loader). */
 @Mixin(Commands.class)
 public abstract class CommandsMixin {
+    //? if >=26.4 {
+    /*// the constructor copies the tree for parsing and for clients before it returns
+    @Inject(method = "registerVanillaCommands", at = @At("TAIL"))
+    private static void travelerslantern$register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection selection,
+                                                  CommandBuildContext context, CallbackInfo ci) {
+        BeltCommand.register(dispatcher);
+    }
+    *///?} else {
     @Shadow
     @Final
     private CommandDispatcher<CommandSourceStack> dispatcher;
@@ -23,4 +31,5 @@ public abstract class CommandsMixin {
     private void travelerslantern$register(Commands.CommandSelection selection, CommandBuildContext context, CallbackInfo ci) {
         BeltCommand.register(dispatcher);
     }
+    //?}
 }

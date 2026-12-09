@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.23 — 2026-12-08
+
+- New: Minecraft 26.4, on Fabric and NeoForge. On Fabric with Sodium and no shader pack the light is drawn by the graphics card, as on 26.3.
+
 ## 0.4.22 — 2026-12-08
 
 - Performance: the lantern's smooth light does much less work while you move (about a third of before when walking, a quarter when sprinting). It now updates 20 times a second by default; "Light updates" in the settings goes back up to 60.

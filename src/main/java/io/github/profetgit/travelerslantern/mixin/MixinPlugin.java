@@ -65,6 +65,12 @@ public final class MixinPlugin implements IMixinConfigPlugin {
         }
     }
 
+    //? if >=26.4 {
+    /*private static final String PIPELINE_ASK = "(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout$Subpass;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;";
+    *///?} else {
+    private static final String PIPELINE_ASK = "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;";
+    //?}
+
     /** The bind mixin's target: a render with one RenderPass (its @Local) that asks RenderSystem for the pipeline. */
     private static boolean hasTerrainDraw() {
         try {
@@ -75,7 +81,7 @@ public final class MixinPlugin implements IMixinConfigPlugin {
                 if (passes != 1) continue;
                 for (AbstractInsnNode i : m.instructions) {
                     if (i instanceof MethodInsnNode call && call.owner.equals("com/mojang/blaze3d/systems/RenderSystem") && call.name.equals("getCompiledPipeline")
-                            && call.desc.equals("(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;")) return true;
+                            && call.desc.equals(PIPELINE_ASK)) return true;
                 }
             }
         } catch (Throwable absent) {

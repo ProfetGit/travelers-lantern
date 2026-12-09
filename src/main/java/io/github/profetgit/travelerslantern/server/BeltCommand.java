@@ -23,6 +23,21 @@ public final class BeltCommand {
     private BeltCommand() {
     }
 
+    //? if >=26.4 {
+    /*// a command's requirement must be a permission check from 26.4 on: this one asks the config instead of the player
+    private static final class WhileFree implements net.minecraft.server.permissions.PermissionCheck {
+        @Override
+        public boolean check(net.minecraft.server.permissions.PermissionSet source) {
+            return Config.get().freeLantern;
+        }
+
+        @Override
+        public com.mojang.serialization.MapCodec<WhileFree> codec() {
+            return com.mojang.serialization.MapCodec.unit(this);
+        }
+    }
+    *///?}
+
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         if (BeltAccessory.get() != null) {
             d.register(Commands.literal(TravelersLantern.COMMAND).then(Commands.literal(TravelersLantern.SLOT_COMMAND).executes(ctx -> {
@@ -63,7 +78,11 @@ public final class BeltCommand {
                     ctx.getSource().sendSuccess(() -> Component.literal("Traveler's Lantern free lantern turned " + (on ? "on" : "off")), true);
                     return 1;
                 })))
+            //? if >=26.4 {
+            /*.then(Commands.literal(TravelersLantern.FREE_COMMAND).requires(new net.minecraft.server.permissions.PermissionProviderCheck<>(new WhileFree())).executes(ctx -> {
+            *///?} else {
             .then(Commands.literal(TravelersLantern.FREE_COMMAND).requires(source -> Config.get().freeLantern).executes(ctx -> {
+            //?}
                 ctx.getSource().sendSuccess(() -> Component.literal("Everyone has a belt lantern here"), false);
                 return 1;
             }))

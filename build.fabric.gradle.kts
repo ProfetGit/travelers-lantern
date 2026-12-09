@@ -73,8 +73,8 @@ tasks.named<Jar>("jar") {
     from(rootProject.file("LICENSE"))
 }
 
-// 26.1 is older than 26.2 and uses the pre-26.2 names for most of what dev/renames.json lists: run the same rename pass.
-if (mc.startsWith("26.1")) {
+// dev/renames.json: the names 26.1 (older) and 26.4 (newer) use for what the sources call by their 26.3 names.
+if (mc.startsWith("26.1") || mc == "26.4") {
     extra["mcVersion"] = mc
     apply(from = rootProject.file("../../tools/Backport/renames.gradle.kts"))
 }

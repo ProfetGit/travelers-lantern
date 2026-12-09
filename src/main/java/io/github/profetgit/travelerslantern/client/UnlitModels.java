@@ -13,7 +13,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+//? if <26.4 {
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//?}
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
@@ -298,8 +300,19 @@ public final class UnlitModels {
     }
     *///?}
 
+    //? if >=26.4 {
+    /*private static final java.util.Map<Identifier, net.minecraft.client.renderer.texture.TextureResources> OWN = new java.util.HashMap<>();
+    *///?}
+
     private static void register(Identifier id, NativeImage img) {
-        //? if >=26.3 {
+        //? if >=26.4 {
+        /*try (img) {
+            var made = net.minecraft.client.renderer.texture.TextureResources.from2dImage(id::toString, img);
+            Minecraft.getInstance().getTextureManager().registerProvider(id, new net.minecraft.client.renderer.texture.ExternalTextureProvider(made));
+            var old = OWN.put(id, made);
+            if (old != null) old.close();
+        }
+        *///?} elif >=26.3 {
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, img));
         //?} else {
         /*Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(img));

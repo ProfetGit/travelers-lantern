@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.resources.Identifier;
@@ -84,45 +86,70 @@ public final class LanternShader {
     }
 
     /** A terrain draw asks for its pipeline: the block is bound for it, and a compile on the way is patched. */
-    public static CompiledRenderPipeline terrain(RenderPass pass, RenderPipeline pipeline, Operation<CompiledRenderPipeline> original) {
+    public static CompiledRenderPipeline terrain(RenderPass pass, Supplier<CompiledRenderPipeline> original) {
         // the layout declares the block, so every terrain draw binds one: with no lanterns while none has been written
         if (current == null) {
             if (none == null) none = RenderSystem.getDevice().createBuffer(() -> "Traveler's Lantern no lights", GpuBuffer.USAGE_UNIFORM, ByteBuffer.allocateDirect(SIZE));
             pass.setUniform(UNIFORM, none);
-            return original.call(pipeline);
+            return original.get();
         }
         pass.setUniform(UNIFORM, current);
         if (DynamicLight.COUNT && count > 0) DynamicLight.shaderDraws++;
         binding = true;
         try {
-            return original.call(pipeline);
+            return original.get();
         } finally {
             binding = false;
         }
     }
 
+    //? if >=26.4 {
+    /*public static CompiledRenderPipeline.Pending compile(RenderPipeline pipeline, ShaderSource source,
+                                                         Function<ShaderSource, CompiledRenderPipeline.Pending> original) {
+        if (!wanted(pipeline)) return original.apply(source);
+        Patching patching = new Patching(source);
+        CompiledRenderPipeline made = finish(original.apply(patching));
+        if (made != null && !patching.missed) {
+            patched = true;
+            return () -> made;
+        }
+        giveUp(pipeline);
+        return made != null ? () -> made : original.apply(source);
+    }
+    *///?} else {
     public static CompletableFuture<CompiledRenderPipeline.Pending> compile(GpuDevice device, RenderPipeline pipeline, ShaderSource source,
                                                                            Executor executor, Operation<CompletableFuture<CompiledRenderPipeline.Pending>> original) {
-        if (!binding || OFF || failed || !TERRAIN.equals(pipeline.getShaders().get(ShaderType.FRAGMENT)) || !declared(pipeline)) {
-            return original.call(device, pipeline, source, executor);
-        }
+        if (!wanted(pipeline)) return original.call(device, pipeline, source, executor);
         Patching patching = new Patching(source);
         CompletableFuture<CompiledRenderPipeline.Pending> compiling = original.call(device, pipeline, patching, executor);
         return CompletableFuture.completedFuture(() -> {
-            CompiledRenderPipeline made = null;
-            try {
-                made = compiling.join().finishCompile();
-            } catch (RuntimeException e) {
-                TravelersLantern.LOG.warn("Traveler's Lantern: the terrain shader with the lantern light did not compile", e);
-            }
+            CompiledRenderPipeline made = finish(compiling.join());
             if (made != null && !patching.missed) {
                 patched = true;
                 return made;
             }
-            failed = true;
-            TravelersLantern.LOG.warn("Traveler's Lantern: cannot draw the light in the terrain shader ({}); lighting the chunk meshes instead.", pipeline.getLocation());
+            giveUp(pipeline);
             return made != null ? made : original.call(device, pipeline, source, executor).join().finishCompile();
         });
+    }
+    //?}
+
+    private static boolean wanted(RenderPipeline pipeline) {
+        return binding && !OFF && !failed && TERRAIN.equals(pipeline.getShaders().get(ShaderType.FRAGMENT)) && declared(pipeline);
+    }
+
+    private static CompiledRenderPipeline finish(CompiledRenderPipeline.Pending pending) {
+        try {
+            return pending.finishCompile();
+        } catch (RuntimeException e) {
+            TravelersLantern.LOG.warn("Traveler's Lantern: the terrain shader with the lantern light did not compile", e);
+            return null;
+        }
+    }
+
+    private static void giveUp(RenderPipeline pipeline) {
+        failed = true;
+        TravelersLantern.LOG.warn("Traveler's Lantern: cannot draw the light in the terrain shader ({}); lighting the chunk meshes instead.", pipeline.getLocation());
     }
 
     private static boolean declared(RenderPipeline pipeline) {

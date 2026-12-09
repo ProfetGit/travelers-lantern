@@ -1,6 +1,30 @@
 package io.github.profetgit.travelerslantern.mixin.client.shader;
 
-//? if >=26.3 && fabric {
+//? if >=26.4 && fabric {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.pipeline.PipelineBuilder;
+import com.mojang.blaze3d.pipeline.PipelineCache;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.ShaderSource;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
+import io.github.profetgit.travelerslantern.client.LanternShader;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+// Compiles Sodium's terrain pipelines with the lantern light patched in.
+@Mixin(PipelineCache.class)
+public abstract class PipelineCacheMixin {
+    @WrapOperation(method = "get(Lcom/mojang/blaze3d/pipeline/PipelineCache$Key;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;",
+        require = 0, at = @At(value = "INVOKE",
+        target = "Lcom/mojang/blaze3d/pipeline/PipelineBuilder;compilePipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout$Subpass;Lcom/mojang/blaze3d/pipeline/ShaderSource;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline$Pending;"))
+    private CompiledRenderPipeline.Pending travelerslantern$patch(PipelineBuilder builder, RenderPipeline pipeline, RenderPassLayout.Subpass subpass,
+                                                                 ShaderSource source, Operation<CompiledRenderPipeline.Pending> original) {
+        return LanternShader.compile(pipeline, source, patched -> original.call(builder, pipeline, subpass, patched));
+    }
+}
+*///?} elif >=26.3 && fabric {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.pipeline.PipelineCache;

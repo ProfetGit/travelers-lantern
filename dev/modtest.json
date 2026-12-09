@@ -306,6 +306,21 @@
     "full": {
       "jobs": [
         {
+          "mc": "26.4",
+          "loader": "fabric",
+          "scenes": "all"
+        },
+        {
+          "mc": "26.4",
+          "loader": "neoforge",
+          "scenes": "all"
+        },
+        {
+          "mc": "26.4",
+          "loader": "fabric",
+          "scenes": "hang,light,step,wall_light,shaderlook", "smoke": "hang,light,step,wall_light,shaderlook"
+        },
+        {
           "mc": "1.20.1",
           "loader": "forge",
           "scenes": "hang,light,step", "smoke": "hang,light,step",
@@ -422,6 +437,21 @@
     },
     "release": {
       "jobs": [
+        {
+          "mc": "26.4",
+          "loader": "fabric",
+          "scenes": "all"
+        },
+        {
+          "mc": "26.4",
+          "loader": "neoforge",
+          "scenes": "all"
+        },
+        {
+          "mc": "26.4",
+          "loader": "fabric",
+          "scenes": "hang,light,step,wall_light,shaderlook", "smoke": "hang,light,step,wall_light,shaderlook"
+        },
         {
           "mc": "1.20.1",
           "loader": "forge",

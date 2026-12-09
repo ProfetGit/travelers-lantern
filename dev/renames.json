@@ -242,5 +242,67 @@
     "to": "import net.minecraft.client.renderer.block.BlockAndTintGetter;",
     "when": ">=26.1 <26.2",
     "files": "^IndigoLightMixin\\.java$"
-  }
+  },
+  {
+    "regex": "com\\.mojang\\.renderpearl\\.api\\.pipeline\\.(RenderPipeline|ShaderSource)\\b",
+    "to": "com.mojang.blaze3d.pipeline.$1",
+    "when": ">=26.4",
+    "groups": "1"
+  },
+  {
+    "regex": "import net\\.minecraft\\.client\\.renderer\\.RenderPipelines;",
+    "to": "import net.minecraft.client.gui.GuiPipeline;",
+    "when": ">=26.4"
+  },
+  {
+    "regex": "\\bRenderPipelines\\.GUI_TEXTURED\\b",
+    "to": "GuiPipeline.TEXTURED",
+    "when": ">=26.4"
+  },
+  {
+    "regex": "public RenderPipeline pipeline\\(\\)",
+    "to": "public net.minecraft.client.gui.GuiPipeline pipeline()",
+    "when": ">=26.4",
+    "files": "^Mesh\\.java$"
+  },
+  {
+    "regex": "AbstractTexture",
+    "to": "TextureHandle",
+    "when": ">=26.4",
+    "files": "^Mesh\\.java$"
+  },
+  {
+    "regex": "texture\\.getTextureView\\(\\), texture\\.getSampler\\(\\)",
+    "to": "texture.textureView(), texture.sampler()",
+    "when": ">=26.4",
+    "files": "^Mesh\\.java$"
+  },
+  {
+    "regex": "SoundEvents\\.LANTERN_HIT\\b",
+    "to": "SoundEvents.LANTERN.hitSound().orElseThrow()",
+    "when": ">=26.4",
+    "files": "^WalkScene\\.java$"
+  },
+  {
+    "regex": "SoundEvents\\.LANTERN_PLACE\\b",
+    "to": "SoundEvents.LANTERN.placeSound().orElseThrow().value()",
+    "when": ">=26.4"
+  },
+  {
+    "regex": "SoundEvents\\.LANTERN_HIT\\b",
+    "to": "SoundEvents.LANTERN.hitSound().orElseThrow().value()",
+    "when": ">=26.4"
+  },
+  {
+    "regex": "Commands\\.LEVEL_GAMEMASTERS",
+    "to": "net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS",
+    "when": ">=26.4"
+  },
+  {
+    "regex": "\\bMth\\.clamp\\(",
+    "to": "Math.clamp(",
+    "when": ">=26.4"
+  },
+  {"regex": "com\\.mojang\\.brigadier\\.arguments\\.BoolArgumentType", "to": "net.minecraft.commands.arguments.BooleanArgument", "when": ">=26.4"},
+  {"regex": "\\bBoolArgumentType\\b", "to": "BooleanArgument", "when": ">=26.4"}
 ]

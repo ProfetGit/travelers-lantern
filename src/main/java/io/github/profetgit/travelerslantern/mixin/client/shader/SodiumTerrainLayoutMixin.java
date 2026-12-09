@@ -15,7 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Sodium's lightmap bind group also declares the lanterns' uniform block. */
 @Pseudo
+//? if >=26.4 {
+/*@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.shader.SodiumTerrainPipelines", remap = false)
+*///?} else {
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.ShaderChunkRenderer", remap = false)
+//?}
 public abstract class SodiumTerrainLayoutMixin {
     @Shadow(remap = false)
     @Final
