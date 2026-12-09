@@ -8,8 +8,8 @@
     "headline": ["#FFF7D6", "#FFE88A", "#FFD45C", "#FFD45C", "#FFC048", "#FFA83A", "#FF9A2E", "#FF9A2E", "#E5851F", "#E5851F"]
   },
   "tags": {
-    "rows": [["FABRIC", "QUILT", "FORGE", "NEOFORGE"], ["1.20.1", "1.21.1", "1.21.11", "26.1.2", "26.2", "26.3"]],
-    "alt": "Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3."
+    "rows": [["FABRIC", "QUILT", "FORGE", "NEOFORGE"], ["1.20.1", "1.21.1", "1.21.11", "26.1.2", "26.2", "26.3", "26.4"]],
+    "alt": "Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4."
   },
   "clips": [
     {"id": "hero", "take": "media/Showcase/out/tl_hook/tl_hook.mp4", "start": 0.4, "end": 4.6, "crop": [1920, 1080, 0, 0],
