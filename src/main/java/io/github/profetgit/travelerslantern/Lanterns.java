@@ -1,9 +1,11 @@
 package io.github.profetgit.travelerslantern;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** What counts as a lantern: any item that places a LanternBlock (vanilla, soul, the copper ones, modded ones). */
 public final class Lanterns {
@@ -39,6 +41,15 @@ public final class Lanterns {
         if (id.contains("soul")) return new float[] {0.35F, 0.90F, 0.95F};
         if (id.contains("copper")) return new float[] {0.50F, 0.95F, 0.55F};
         return new float[] {1.00F, 0.78F, 0.40F};
+    }
+
+    /** How far a block-mode light cell may trail the wearer's hip before it moves: fewer hops while walking, none turning on the spot. */
+    private static final double HOLD = 0.55;
+
+    /** Whether a block light already in this cell is close enough to the hip to stay there. */
+    public static boolean holdsCell(BlockPos cell, Vec3 hip) {
+        double dx = cell.getX() + 0.5 - hip.x, dz = cell.getZ() + 0.5 - hip.z, dy = cell.getY() + 0.5 - hip.y;
+        return dx * dx + dz * dz <= HOLD * HOLD && Math.abs(dy) <= 1.3;
     }
 
     /** Light level the lantern gives (15 for a lantern, 10 for a soul lantern). */

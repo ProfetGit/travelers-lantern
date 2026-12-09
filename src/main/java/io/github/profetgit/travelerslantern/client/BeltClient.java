@@ -23,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class BeltClient {
     private static boolean serverMod;
+    /** Tests: act as a client on a server without the mod. */
+    public static boolean forceClientOnly;
     /** The server keeps lanterns in an accessory slot (an older server with the mod doesn't, whatever else adds one). */
     private static boolean serverSlot;
     /** The server gives everyone a lantern; with an empty accessory slot it hangs in the mod's own. */
@@ -82,7 +84,7 @@ public final class BeltClient {
             told = c;
             toldSmooth = smooth;
         }
-        GhostLight.tick(mc, !serverMod && !smooth);
+        GhostLight.tick(mc, (!serverMod || forceClientOnly) && !smooth);
         DynamicLight.tick(mc);
     }
 

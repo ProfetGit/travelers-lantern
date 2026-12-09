@@ -78,9 +78,9 @@ public final class Config {
         // dev runs (ModTest) pick the light model without touching the player's config
         String smooth = System.getProperty("travelers_lantern.demo.smooth", "");
         if (!smooth.isEmpty()) current.smoothLight = Boolean.parseBoolean(smooth);
+        // no setting for the rate any more (0.4.25): always 20, only tests change it
         String rate = System.getProperty("travelers_lantern.demo.rate", "");
-        if (!rate.isEmpty()) current.lightUpdatesPerSecond = Integer.parseInt(rate);
-        current.lightUpdatesPerSecond = Math.max(20, Math.min(60, current.lightUpdatesPerSecond));
+        current.lightUpdatesPerSecond = rate.isEmpty() ? 20 : Math.max(20, Math.min(60, Integer.parseInt(rate)));
         current.size = Math.max(50, Math.min(200, current.size));
         current.clinkVolume = Math.max(0, Math.min(100, current.clinkVolume));
         save();

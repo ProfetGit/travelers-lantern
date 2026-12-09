@@ -132,10 +132,14 @@ public final class Lights {
      */
     private static BlockPos choose(ServerPlayer p, ServerLevel level, Cell current) {
         double yaw = Math.toRadians(p.yBodyRot);
-        Vec3 lantern = p.position().add(Math.cos(yaw) * 0.3, p.getBbHeight() * 0.32, Math.sin(yaw) * 0.3);
+        Vec3 lantern = p.position().add(Math.cos(yaw) * 0.3, p.getBbHeight() * 0.32, Math.sin(yaw) * 0.3).add((p.getX() - p.xo) * 5, 0, (p.getZ() - p.zo) * 5);
         BlockPos[] tries = {BlockPos.containing(lantern), p.blockPosition(), BlockPos.containing(p.getEyePosition())};
         for (BlockPos pos : tries) {
             if (current != null && current.dim() == level.dimension() && current.pos() == pos.asLong() && usable(level, pos)) return pos;
+        }
+        if (current != null && current.dim() == level.dimension()) {
+            BlockPos old = BlockPos.of(current.pos());
+            if (Lanterns.holdsCell(old, lantern) && usable(level, old)) return old;
         }
         for (BlockPos pos : tries) if (usable(level, pos)) return pos;
         BlockPos feet = p.blockPosition();

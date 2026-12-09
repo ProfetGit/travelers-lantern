@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.25 — 2026-12-09
+
+- The "Light updates" setting is gone: smooth light always updates 20 times a second.
+- With "Smooth light" off the light follows you closely and a little ahead, so it is there when you arrive.
+
+## 0.4.24 — 2026-12-09
+
+- Fix: with "Smooth light" off, the worn lantern's light no longer hops from block to block as the lantern swings. It stays where it is until you have moved about a block and a half (GitHub #77).
+
 ## 0.4.23 — 2026-12-08
 
 - New: Minecraft 26.4, on Fabric and NeoForge. On Fabric with Sodium and no shader pack the light is drawn by the graphics card, as on 26.3.

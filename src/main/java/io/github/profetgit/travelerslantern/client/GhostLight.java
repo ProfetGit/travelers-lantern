@@ -51,10 +51,13 @@ public final class GhostLight {
         if (target != null && pos == null) place(lv, target, want);
     }
 
+    /** Ticks of walking the light cell runs ahead, so it is there when you arrive. */
+    private static final double LEAD = 5;
+
     private static BlockPos choose(LocalPlayer p, ClientLevel lv) {
-        Vec3 bob = Swing.bobOf(p.getId());
-        if (bob == null) bob = DynamicLight.estimate(p);
-        BlockPos[] tries = {BlockPos.containing(bob), p.blockPosition(), BlockPos.containing(p.getEyePosition())};
+        Vec3 hip = DynamicLight.estimate(p).add((p.getX() - p.xo) * LEAD, 0, (p.getZ() - p.zo) * LEAD);
+        if (pos != null && Lanterns.holdsCell(pos, hip)) return pos;
+        BlockPos[] tries = {BlockPos.containing(hip), p.blockPosition(), BlockPos.containing(p.getEyePosition())};
         for (BlockPos t : tries) {
             if (t.equals(pos)) return t;
             if (usable(lv, t)) return t;

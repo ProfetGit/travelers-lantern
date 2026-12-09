@@ -75,7 +75,9 @@
       "src/main/java/**/demo/MineScene.java": ["mine"],
       "src/main/java/**/demo/ClimbScene.java": ["climb"],
       "src/main/java/**/demo/LookScene.java": ["look"],
-      "src/main/java/**/server/Lights.java": ["climb", "hang", "light"],
+      "src/main/java/**/demo/CalmCellScene.java": ["calmcell"],
+      "src/main/java/**/client/GhostLight.java": ["calmcell"],
+      "src/main/java/**/server/Lights.java": ["climb", "hang", "light", "calmcell"],
       "src/main/java/**/client/Swing.java": ["hang", "idle", "walk", "sprint", "jump", "turn", "fp", "sneak", "dodge", "stop", "extra", "wall", "wall_light", "crawl", "look"],
       "src/main/java/**/demo/Director.java": ["mine", "climb", "look"]
     }
@@ -96,6 +98,7 @@
     "wall_light",
     "climb",
     "look",
+    "calmcell",
     "mine",
     "crawl",
     "mute",

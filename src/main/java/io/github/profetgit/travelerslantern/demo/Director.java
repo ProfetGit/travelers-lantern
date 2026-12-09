@@ -65,7 +65,7 @@ public final class Director {
     static final java.util.List<Float> stepLight = new java.util.ArrayList<>();
     /** Scenes played at midnight, where the lantern's light is at full strength. */
     static final java.util.Set<String> NO_FALLBACK = java.util.Set.of("light", "step", "wall_light", "climb");
-    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "nohook", "colorlight", "emptymodel", "unlit", "lightperf", "shaderlook", "packswitch");
+    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "calmcell", "nohook", "colorlight", "emptymodel", "unlit", "lightperf", "shaderlook", "packswitch");
     /** Flicker: per tick, the biggest change of the lantern's light at fixed ground corners around the start spot. */
     static final java.util.List<Float> flicker = new java.util.ArrayList<>();
     static float[] flickerPrev;
@@ -228,6 +228,7 @@ public final class Director {
             case "emptymodel" -> EmptyModelScene.LENGTH;
             case "unlit" -> UnlitScene.LENGTH;
             case "look" -> LookScene.LENGTH;
+            case "calmcell" -> CalmCellScene.LENGTH;
             case "mute" -> 120;
             case "colours" -> 66;
             case "settings" -> 130;
@@ -281,6 +282,7 @@ public final class Director {
         if ("emptymodel".equals(s)) EmptyModelScene.start(mc);
         if ("unlit".equals(s)) UnlitScene.start(mc);
         if ("look".equals(s)) LookScene.start();
+        if ("calmcell".equals(s)) CalmCellScene.start(mc);
         if ("hidden".equals(s) || "free".equals(s) || "curios_free".equals(s)) FreeScenes.start(mc, s);
         if (s.startsWith("curios") && !"curios_free".equals(s)) {
             CuriosScenes.reset(mc);
@@ -470,6 +472,7 @@ public final class Director {
             case "emptymodel" -> EmptyModelScene.tick(mc, t);
             case "unlit" -> UnlitScene.tick(mc, t);
             case "look" -> LookScene.tick(mc, t);
+            case "calmcell" -> CalmCellScene.tick(mc, t);
             case "hidden" -> FreeScenes.hidden(mc, t);
             case "free" -> FreeScenes.free(mc, t);
             case "curios_free" -> FreeScenes.curios(mc, t);
@@ -711,6 +714,7 @@ public final class Director {
             case "emptymodel" -> EmptyModelScene.end(mc);
             case "unlit" -> UnlitScene.end(mc);
             case "look" -> LookScene.finish();
+            case "calmcell" -> CalmCellScene.end(mc);
             case "keep" -> {
                 onServer(mc, "kept", sp -> Lanterns.is(io.github.profetgit.travelerslantern.BeltSlot.get(sp)), sp -> "respawned belt: " + io.github.profetgit.travelerslantern.BeltSlot.get(sp));
                 check("client_kept", !BeltClient.beltOf(mc.player).isEmpty(), "client sees " + BeltClient.beltOf(mc.player));

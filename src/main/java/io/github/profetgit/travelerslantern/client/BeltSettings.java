@@ -79,9 +79,7 @@ public final class BeltSettings {
         m.group(t("group.light"),
             bool("clientLight", c -> c.clientLight, (c, v) -> c.clientLight = v).preview("light"),
             bool("softInDaylight", c -> c.softInDaylight, (c, v) -> c.softInDaylight = v).preview("daylight"),
-            bool("smoothLight", c -> c.smoothLight, (c, v) -> c.smoothLight = v).preview("smooth"),
-            range("lightUpdatesPerSecond", 20, 60, c -> c.lightUpdatesPerSecond, (c, v) -> c.lightUpdatesPerSecond = v)
-                .format(v -> I18n.get(TravelersLantern.MOD_ID + ".per_second", v)).preview("smooth"));
+            bool("smoothLight", c -> c.smoothLight, (c, v) -> c.smoothLight = v).preview("smooth"));
         if (Unlit.SUPPORTED) {
             m.group(t("group.keys"),
                 Setting.keybind("keyToggle", t("setting.keyToggle"), t("setting.keyToggle.desc"), Keys.TOGGLE),
