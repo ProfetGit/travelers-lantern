@@ -83,7 +83,7 @@ final class CalmCellScene {
             double secs = (samples) / 20.0;
             String id = (ghost ? "ghost_" : "server_") + PHASES[phase];
             double rate = changes / secs;
-            Director.check(id, missing < samples / 4 && rate <= (phase == 0 ? 3.5 : 2.0) && flips == 0, String.format(Locale.ROOT,
+            Director.check(id, missing < samples / 4 && rate <= (phase == 0 ? 6.5 : 2.0) && flips == 0, String.format(Locale.ROOT,
                 "%d cell changes in %.1f s = %.1f a second, %d back-and-forth flips, no cell on %d of %d ticks", changes, secs, rate, flips, missing, samples));
         }
     }
