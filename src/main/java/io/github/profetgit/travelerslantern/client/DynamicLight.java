@@ -97,12 +97,16 @@ public final class DynamicLight {
      * Safety net for a game where another mod builds chunk meshes without asking the block-light hooks (the players
      * who only saw mobs lit): the own lantern is lit and has had sections rebuilt next to it, on ground, for HOOK_WAIT
      * seconds, and not one mesh light lookup reached a hook. Then this client lights with light blocks instead, as if
-     * smooth light were off, until the game restarts.
+     * smooth light were off. A lookup that arrives after that (chunk building had only stalled) brings smooth light back.
      */
     static final double HOOK_WAIT = 4;
     static final boolean NO_BLOCK_HOOK = Boolean.getBoolean("travelers_lantern.test.noBlockHook");
+    /** Test hook: while set, the hooks answer nothing, as when chunk building stalls for a while. */
+    public static volatile boolean silentHooks;
     private static volatile boolean meshCalled;
     private static volatile boolean hookFailed;
+    /** Capped, so hooks that only answer now and then cannot keep flipping between the two kinds of light. */
+    private static int recoveries;
     /** Dev runs only count what the hooks did: a shared counter written by every chunk-building thread costs time. */
     static final boolean COUNT = System.getProperty("travelers_lantern.demo") != null;
     private static double waitSince = Double.NaN;
@@ -110,7 +114,7 @@ public final class DynamicLight {
     /** Every hook that lights chunk-mesh blocks calls this first; false only with the test switch that makes them do nothing. */
     public static boolean meshHook() {
         // in shader mode a chunk mesh gets no lantern light; what the render thread draws itself (moving blocks) still does
-        if (NO_BLOCK_HOOK || shaderMode && (stealing || !RenderSystem.isOnRenderThread())) return false;
+        if (NO_BLOCK_HOOK || silentHooks || shaderMode && (stealing || !RenderSystem.isOnRenderThread())) return false;
         if (!meshCalled) meshCalled = true;
         return true;
     }
@@ -123,6 +127,14 @@ public final class DynamicLight {
     private static void watchHooks(Minecraft mc, boolean lit, boolean requested) {
         boolean called = meshCalled;
         if (called) meshCalled = false;
+        if (hookFailed) {
+            if (called && recoveries < 3) {
+                recoveries++;
+                hookFailed = false;
+                io.github.profetgit.travelerslantern.TravelersLantern.LOG.info("Traveler's Lantern: chunk light lookups reach the smooth light again; back to smooth light.");
+            }
+            return;
+        }
         if (!lit || called) {
             waitSince = Double.NaN;
             return;
@@ -480,7 +492,8 @@ public final class DynamicLight {
     }
 
     public static boolean active() {
-        return on;
+        // with the safety net tripped the mesh hooks still have to report their lookups (they add no light: see apply)
+        return on || hookFailed;
     }
 
     /** Test hook: where an entity's lantern light is now, or null. */

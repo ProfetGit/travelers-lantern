@@ -65,7 +65,7 @@ public final class Director {
     static final java.util.List<Float> stepLight = new java.util.ArrayList<>();
     /** Scenes played at midnight, where the lantern's light is at full strength. */
     static final java.util.Set<String> NO_FALLBACK = java.util.Set.of("light", "step", "wall_light", "climb");
-    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "calmcell", "nohook", "colorlight", "emptymodel", "unlit", "lightperf", "shaderlook", "packswitch");
+    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "calmcell", "nohook", "hookstall", "colorlight", "emptymodel", "unlit", "lightperf", "shaderlook", "packswitch");
     /** Flicker: per tick, the biggest change of the lantern's light at fixed ground corners around the start spot. */
     static final java.util.List<Float> flicker = new java.util.ArrayList<>();
     static float[] flickerPrev;
@@ -221,6 +221,7 @@ public final class Director {
             case "mine" -> MineScene.LENGTH;
             case "climb" -> ClimbScene.LENGTH;
             case "nohook" -> NoHookScene.LENGTH;
+            case "hookstall" -> HookStallScene.LENGTH;
             case "lightperf" -> LightPerfScene.LENGTH;
             case "shaderlook" -> ShaderLookScene.LENGTH;
             case "packswitch" -> PackSwitchScene.LENGTH;
@@ -275,6 +276,7 @@ public final class Director {
         if ("mine".equals(s)) MineScene.start(mc);
         if ("climb".equals(s)) ClimbScene.start(mc);
         if ("nohook".equals(s)) NoHookScene.start(mc);
+        if ("hookstall".equals(s)) HookStallScene.start(mc);
         if ("lightperf".equals(s)) LightPerfScene.start(mc);
         if ("shaderlook".equals(s)) ShaderLookScene.start(mc);
         if ("packswitch".equals(s)) PackSwitchScene.start(mc);
@@ -407,7 +409,7 @@ public final class Director {
                     check("screen_opens", TravelersLantern.MOD_ID.equals(sel), "settings screen shows " + sel);
                     if (hub == null) break;
                     var all = hub.debugSelected().all();
-                    check("rows", all.size() == 10 && all.stream().noneMatch(r -> r.label.contains("travelers_lantern") || r.desc.contains("travelers_lantern") || r.desc.startsWith("Format error")),
+                    check("rows", all.size() == 9 && all.stream().noneMatch(r -> r.label.contains("travelers_lantern") || r.desc.contains("travelers_lantern") || r.desc.startsWith("Format error")),
                         all.size() + " rows: " + all.stream().map(r -> r.label).toList());
                 }
                 if (t == 31) {
@@ -465,6 +467,7 @@ public final class Director {
             case "mine" -> MineScene.tick(mc, t);
             case "climb" -> ClimbScene.tick(mc, t);
             case "nohook" -> NoHookScene.tick(mc, t);
+            case "hookstall" -> HookStallScene.tick(mc, t);
             case "lightperf" -> LightPerfScene.tick(mc, t);
             case "shaderlook" -> ShaderLookScene.tick(mc, t);
             case "packswitch" -> PackSwitchScene.tick(mc, t);
@@ -708,6 +711,7 @@ public final class Director {
             case "mine" -> MineScene.end(mc);
             case "climb" -> ClimbScene.end(mc);
             case "nohook" -> NoHookScene.end(mc);
+            case "hookstall" -> HookStallScene.end(mc);
             case "lightperf" -> LightPerfScene.end(mc);
             case "shaderlook" -> ShaderLookScene.end(mc);
             case "colorlight" -> ColorScene.end(mc);

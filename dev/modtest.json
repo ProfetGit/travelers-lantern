@@ -118,7 +118,8 @@
     "colorlight",
     "emptymodel",
     "unlit",
-    "shaderlook"
+    "shaderlook",
+    "hookstall"
   ],
   "smoke": [
     "hang",

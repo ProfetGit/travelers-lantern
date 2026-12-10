@@ -1,13 +1,10 @@
 # Changelog
 
-## 0.4.25 — 2026-12-09
+## 0.4.28 — 2026-12-10
 
+- Fix: after a short hitch in the game (for example while the window was minimised), the lantern could switch to light that jumps from block to block and stay that way until you restarted. It now goes back to smooth light by itself.
+- Fix: with "Smooth light" off, the worn lantern's light no longer hops from block to block as the lantern swings (GitHub #77). It follows you closely and a little ahead, so it is there when you arrive.
 - The "Light updates" setting is gone: smooth light always updates 20 times a second.
-- With "Smooth light" off the light follows you closely and a little ahead, so it is there when you arrive.
-
-## 0.4.24 — 2026-12-09
-
-- Fix: with "Smooth light" off, the worn lantern's light no longer hops from block to block as the lantern swings. It stays where it is until you have moved about a block and a half (GitHub #77).
 
 ## 0.4.23 — 2026-12-08
 
