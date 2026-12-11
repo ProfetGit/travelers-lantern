@@ -27,6 +27,7 @@
     "travelers_lantern.demo.cubes": "{cubes}",
     "travelers_lantern.test.noBlockHook": "{nohook}",
     "travelers_lantern.test.noColor": "{nocolor}",
+    "travelers_lantern.test.rival": "{rival}",
     "travelers_lantern.test.noFallback": "{nofallback}",
     "travelers_lantern.demo.perf": "{perf}",
     "travelers_lantern.test.noShaderLight": "{noshader}"
@@ -55,6 +56,7 @@
     "cubes": "",
     "nohook": "",
     "nocolor": "",
+    "rival": "",
     "nofallback": "",
     "perf": "",
     "noshader": ""
@@ -116,7 +118,7 @@
     "title",
     "nohook",
     "colorlight",
-    "emptymodel",
+    "body",
     "unlit",
     "shaderlook",
     "hookstall"
@@ -249,6 +251,11 @@
       "profile": "/home/emppu/Projects/Minecraft Datapacks/mods/BeltLantern/dev/demo/.work/emptypack",
       "packs": [
         "empty_lantern.zip"
+      ]
+    },
+    "rival": {
+      "jars": [
+        "dev/demo/.work/rival/rival-lights.jar"
       ]
     },
     "colorful": {
@@ -576,6 +583,18 @@
           "scenes": "curios,curios_menu,curios_death,curios_keep,curios_free", "smoke": "curios,curios_menu,curios_death,curios_keep,curios_free",
           "addons": [
             "curios"
+          ]
+        },
+        {
+          "mc": [
+            "1.21.1",
+            "1.20.1"
+          ],
+          "loader": "fabric",
+          "scenes": "hang,emptymodel",
+          "smoke": "hang,emptymodel",
+          "addons": [
+            "emptylantern"
           ]
         }
       ]

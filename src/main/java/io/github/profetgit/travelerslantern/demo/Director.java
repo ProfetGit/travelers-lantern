@@ -64,8 +64,8 @@ public final class Director {
     static final int G = -10;
     static final java.util.List<Float> stepLight = new java.util.ArrayList<>();
     /** Scenes played at midnight, where the lantern's light is at full strength. */
-    static final java.util.Set<String> NO_FALLBACK = java.util.Set.of("light", "step", "wall_light", "climb");
-    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "calmcell", "nohook", "hookstall", "colorlight", "emptymodel", "unlit", "lightperf", "shaderlook", "packswitch");
+    static final java.util.Set<String> NO_FALLBACK = java.util.Set.of("light", "step", "wall_light", "climb", "body");
+    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "calmcell", "nohook", "hookstall", "colorlight", "emptymodel", "body", "unlit", "lightperf", "shaderlook", "packswitch");
     /** Flicker: per tick, the biggest change of the lantern's light at fixed ground corners around the start spot. */
     static final java.util.List<Float> flicker = new java.util.ArrayList<>();
     static float[] flickerPrev;
@@ -159,7 +159,7 @@ public final class Director {
             return;
         }
         tick++;
-        if (!hudHidden) hideHud(mc);
+        if (!hudHidden) hud(mc, true);
         if (tick == 10) setup(mc);
         if (tick < 80) return;
         if (scene < 0 || sceneTick >= length(SCENES[scene])) {
@@ -217,6 +217,7 @@ public final class Director {
             case "stop", "dodge" -> 100;
             case "extra" -> 230;
             case "blocklight" -> 300;
+            case "body" -> 110;
             case "wall_light" -> WallLight.LENGTH;
             case "mine" -> MineScene.LENGTH;
             case "climb" -> ClimbScene.LENGTH;
@@ -272,6 +273,7 @@ public final class Director {
         if ("crawl".equals(s)) cmd(mc, "fill -2 " + (G + 2) + " -1 20 " + (G + 2) + " 1 minecraft:stone");
         if ("extra".equals(s)) ExtraDraw.start();
         if ("blocklight".equals(s)) CaveScenes.start(mc);
+        if ("body".equals(s)) CaveScenes.startBody(mc);
         if ("wall_light".equals(s)) WallLight.start(mc);
         if ("mine".equals(s)) MineScene.start(mc);
         if ("climb".equals(s)) ClimbScene.start(mc);
@@ -463,6 +465,7 @@ public final class Director {
             }
             case "extra" -> ExtraDraw.tick(mc, t);
             case "blocklight" -> CaveScenes.tick(mc, t);
+            case "body" -> CaveScenes.tickBody(mc, t);
             case "wall_light" -> WallLight.tick(mc, t);
             case "mine" -> MineScene.tick(mc, t);
             case "climb" -> ClimbScene.tick(mc, t);
@@ -707,6 +710,7 @@ public final class Director {
             case "hidden", "free", "curios_free" -> FreeScenes.end();
             case "extra" -> ExtraDraw.end();
             case "blocklight" -> CaveScenes.end(mc);
+            case "body" -> CaveScenes.endBody(mc);
             case "wall_light" -> WallLight.end(mc);
             case "mine" -> MineScene.end(mc);
             case "climb" -> ClimbScene.end(mc);
@@ -991,11 +995,11 @@ public final class Director {
         return String.format(Locale.ROOT, "%.3f", v);
     }
 
-    static void hideHud(Minecraft mc) {
+    static void hud(Minecraft mc, boolean hidden) {
         try {
             Field f = mc.gui.hud.getClass().getDeclaredField("isHidden");
             f.setAccessible(true);
-            f.setBoolean(mc.gui.hud, true);
+            f.setBoolean(mc.gui.hud, hidden);
         } catch (ReflectiveOperationException e) {
             System.out.println("[bldemo] cannot hide HUD: " + e);
         }

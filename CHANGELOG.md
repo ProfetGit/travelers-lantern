@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.29 — 2026-12-11
+
+- Fix: with some other mods installed, the lantern lit the world but left your character (third person) and your hand and held item (first person) dark.
+
 ## 0.4.28 — 2026-12-10
 
 - Fix: after a short hitch in the game (for example while the window was minimised), the lantern could switch to light that jumps from block to block and stay that way until you restarted. It now goes back to smooth light by itself.

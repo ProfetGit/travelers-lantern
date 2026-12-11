@@ -10,9 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Colorful Lighting returns an entity's colored light from the first line of EntityRenderer.getPackedLightCoords, which
- * skips the return hook in EntityRendererMixin; here, one call up, the lantern's colour joins that light. Plain light is
- * left to EntityRendererMixin.
+ * Colorful Lighting returns an entity's colored light from the first line of EntityRenderer.getPackedLightCoords; here,
+ * one call up, the lantern's colour joins that light. Plain light is left to EntityRendererMixin.
  */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
