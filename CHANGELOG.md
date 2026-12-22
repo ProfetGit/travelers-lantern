@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.33 — 2026-12-22
+
+- Now for Minecraft 26.4.1 on Fabric, NeoForge and Forge. Nothing else changed since 0.4.32.
+
 ## 0.4.32 — 2026-12-22
 
 - Fix: block-breaking particles that slip into a wall, floor or ceiling near the lantern are no longer black.

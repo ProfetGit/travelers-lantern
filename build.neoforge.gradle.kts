@@ -82,7 +82,7 @@ tasks.test {
 }
 
 // dev/renames.json: the names 26.1 (older) and 26.4 (newer) use for what the sources call by their 26.3 names.
-if (mc.startsWith("26.1") || mc == "26.4") {
+if (mc.startsWith("26.1") || mc.startsWith("26.4")) {
     extra["mcVersion"] = mc
     apply(from = rootProject.file("../../tools/Backport/renames.gradle.kts"))
 }

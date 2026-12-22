@@ -339,7 +339,7 @@
         },
         {
           "mc": "26.4.1",
-          "loader": "fabric",
+          "loader": ["fabric", "neoforge", "forge"],
           "scenes": "all"
         },
         {
@@ -476,7 +476,7 @@
         },
         {
           "mc": "26.4.1",
-          "loader": "fabric",
+          "loader": ["fabric", "neoforge", "forge"],
           "scenes": "all"
         },
         {
