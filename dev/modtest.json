@@ -338,6 +338,11 @@
           "scenes": "all"
         },
         {
+          "mc": "26.4.1",
+          "loader": "fabric",
+          "scenes": "all"
+        },
+        {
           "mc": "26.4",
           "loader": "neoforge",
           "scenes": "all"
@@ -466,6 +471,11 @@
       "jobs": [
         {
           "mc": "26.4",
+          "loader": "fabric",
+          "scenes": "all"
+        },
+        {
+          "mc": "26.4.1",
           "loader": "fabric",
           "scenes": "all"
         },
