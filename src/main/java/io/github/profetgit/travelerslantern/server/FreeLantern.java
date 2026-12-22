@@ -63,7 +63,7 @@ public final class FreeLantern {
         return (BeltSlot.get(p).isEmpty() || worn(p)) && (a == null || !a.has(p) || a.worn(p).isEmpty());
     }
 
-    /** Every tick, before the accessory slot is looked at: gives the free lantern, or removes it when it no longer applies. */
+    /** Every tick, after the accessory slot is looked at: gives the free lantern, or removes it when it no longer applies. */
     static void tick(ServerPlayer p) {
         if (!p.isAlive()) return;
         if (worn(p) && !Lanterns.is(BeltSlot.get(p))) p.removeTag(WORN);
@@ -79,7 +79,8 @@ public final class FreeLantern {
     }
 
     static void remove(ServerPlayer p) {
-        BeltSlot.set(p, ItemStack.EMPTY);
+        // never wipe something another mod has put there since
+        if (Lanterns.is(BeltSlot.get(p))) BeltSlot.set(p, ItemStack.EMPTY);
         p.removeTag(WORN);
     }
 

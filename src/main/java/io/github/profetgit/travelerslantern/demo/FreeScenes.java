@@ -43,7 +43,14 @@ final class FreeScenes {
             sp.removeTag(FreeLantern.OFF);
             sp.removeTag(FreeLantern.WORN);
         });
-        if ("curios_free".equals(s)) CuriosScenes.reset(mc);
+        if ("curios_free".equals(s)) {
+            CuriosScenes.reset(mc);
+            // the reset is not the player taking a lantern off; hello, as on joining: before 1.20.5 belts go only to clients that said it
+            server(mc, sp -> {
+                Belt.forget(sp);
+                Belt.hello(sp);
+            });
+        }
         if ("hidden".equals(s)) Director.cmd(mc, "give " + p + " lantern 1");
         else Config.get().freeLantern = true;
     }
@@ -185,8 +192,7 @@ final class FreeScenes {
         if (t == 15) {
             expect(mc, "given", true, true, 0);
             slot(mc, "slot_empty", false);
-            Director.check("client", !BeltClient.beltOf(mc.player).isEmpty() && !BeltClient.keyIdle(mc.player),
-                "client sees " + BeltClient.beltOf(mc.player) + ", key idle " + BeltClient.keyIdle(mc.player));
+            Director.check("client", !BeltClient.beltOf(mc.player).isEmpty(), "client sees " + BeltClient.beltOf(mc.player));
             Director.still(mc, "curios-free");
         }
         if (t == 17) key();
@@ -197,19 +203,20 @@ final class FreeScenes {
         if (t == 62) {
             expect(mc, "real_replaces", true, false, 0);
             slot(mc, "slot_full", true);
-            Director.check("key_idle", BeltClient.keyIdle(mc.player) && BeltClient.beltOf(mc.player).is(Items.SOUL_LANTERN),
-                "client sees " + BeltClient.beltOf(mc.player) + ", key idle " + BeltClient.keyIdle(mc.player));
+            Director.check("client_real", BeltClient.beltOf(mc.player).is(Items.SOUL_LANTERN), "client sees " + BeltClient.beltOf(mc.player));
         }
         if (t == 64) server(mc, a::take);
+        // taken out some other way than the key (the Curios screen): that is taking it off, no free one behind its back
         if (t == 80) {
-            expect(mc, "free_back", true, true, 0);
+            expect(mc, "taken_stays_off", false, false, 0);
             slot(mc, "slot_empty_again", false);
         }
-        if (t == 82) Director.cmd(mc, "travelerslantern free false");
-        if (t == 100) {
+        if (t == 82) key();
+        if (t == 95) expect(mc, "free_back", true, true, 0);
+        if (t == 97) Director.cmd(mc, "travelerslantern free false");
+        if (t == 115) {
             expect(mc, "switched_off", false, false, 0);
-            Director.check("idle_again", BeltClient.keyIdle(mc.player) && BeltClient.beltOf(mc.player).isEmpty(),
-                "client sees " + BeltClient.beltOf(mc.player) + ", key idle " + BeltClient.keyIdle(mc.player));
+            Director.check("client_gone", BeltClient.beltOf(mc.player).isEmpty(), "client sees " + BeltClient.beltOf(mc.player));
         }
     }
 

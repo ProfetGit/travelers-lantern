@@ -247,7 +247,8 @@ public final class Director {
             case "death", "keep", "curios_death", "curios_keep" -> 90;
             case "curios" -> 190;
             case "curios_menu" -> 80;
-            case "curios_free" -> 110;
+            case "elytraslot" -> 440;
+            case "curios_free" -> 125;
             default -> 60;
         };
     }
@@ -484,6 +485,7 @@ public final class Director {
             case "curios_free" -> FreeScenes.curios(mc, t);
             case "curios" -> CuriosScenes.tick(mc, t);
             case "curios_menu" -> CuriosScenes.menuTick(mc, t);
+            case "elytraslot" -> ElytraSlotScene.tick(mc, t);
             case "curios_death", "curios_keep" -> CuriosScenes.deathTick(mc, s, t);
             default -> {
             }
@@ -707,7 +709,7 @@ public final class Director {
                 onServer(mc, "no_light", sp -> Lights.cellOf(sp.getUUID()) == null && lightsNear(sp) == 0, sp -> Lights.status());
             }
             case "curios_death", "curios_keep" -> CuriosScenes.deathEnd(mc, s);
-            case "hidden", "free", "curios_free" -> FreeScenes.end();
+            case "hidden", "free", "curios_free", "elytraslot" -> FreeScenes.end();
             case "extra" -> ExtraDraw.end();
             case "blocklight" -> CaveScenes.end(mc);
             case "body" -> CaveScenes.endBody(mc);

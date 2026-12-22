@@ -65,7 +65,31 @@ final class MineScene {
             CRUMBS.get(i).setParticleSpeed(0, 0, 0);
             CRUMBS.get(i).setPos(spots[i][0], G + spots[i][1], spots[i][2]);
         }
+        if (t == 30) {
+            StringBuilder levels = new StringBuilder();
+            boolean lit = !CRUMBS.isEmpty();
+            for (var p : CRUMBS) {
+                int level = light(p) >> 4 & 15;
+                lit &= level >= 6;
+                levels.append(' ').append(level);
+            }
+            Director.check("crumbs_lit", lit, "block light of crumbs inside the wall by the lantern (at least 6):" + levels);
+        }
         if (t == 30 || t == 36 || t == 42) Director.still(mc, t == 30 ? "crumbs" : "crumbs_" + t);
+    }
+
+    // the light the particle is drawn with; found by its shape, the name differs by version and loader
+    private static int light(net.minecraft.client.particle.Particle p) {
+        for (var m : net.minecraft.client.particle.Particle.class.getDeclaredMethods()) {
+            if (m.getReturnType() != int.class || m.getParameterCount() != 1 || m.getParameterTypes()[0] != float.class) continue;
+            try {
+                m.setAccessible(true);
+                return (int) m.invoke(p, 1f);
+            } catch (ReflectiveOperationException e) {
+                return -1;
+            }
+        }
+        return -1;
     }
 
     // Snappy's own chip when it is there (centred in its box, the kind mining throws), else a vanilla crumb

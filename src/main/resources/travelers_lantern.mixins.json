@@ -32,6 +32,7 @@
     "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",
     "client.OptionsMixin",
+    "client.ParticleMixin",
     "client.compat.EmbeddiumLightPipelineMixin",
     "client.compat.IndigoLightMixin",
     "client.compat.IrisHeldItemMixin",
@@ -42,11 +43,18 @@
     "client.compat.SodiumLegacyLightPipelineMixin",
     "client.compat.SodiumSmoothLightPipelineMixin",
     "client.compat.SodiumSmoothLightPipelineMixinB",
+    "client.shader.PipelineBuilderMixin",
     "client.shader.PipelineCacheMixin",
+    "client.shader.RenderPipelineBuilderMixin",
+    "client.shader.RenderSystemMixin",
+    "client.shader.SodiumProgramMixin",
+    "client.shader.SodiumShaderSourceMixin",
     "client.shader.SodiumStealMixin",
     "client.shader.SodiumTerrainBindMixin",
     "client.shader.SodiumTerrainLayoutMixin",
-    "client.shader.TerrainUploadMixin"
+    "client.shader.TerrainLayerMixin",
+    "client.shader.TerrainUploadMixin",
+    "client.shader.VanillaShaderSourceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

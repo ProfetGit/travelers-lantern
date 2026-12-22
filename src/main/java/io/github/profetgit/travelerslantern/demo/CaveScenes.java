@@ -34,6 +34,8 @@ final class CaveScenes {
 
     static void tick(Minecraft mc, int t) {
         if (t == 10 && BeltClient.beltOf(mc.player).isEmpty()) KeyMapping.click(Keys.TOGGLE.getDefaultKey());
+        if (mc.gui.screen() != null) mc.gui.setScreen(null);
+        if (t == 20) mc.player.getInventory().setSelectedSlot(8);
         if (t == 60) {
             check(mc, "standing");
             Director.still(mc, "lit");
@@ -70,6 +72,8 @@ final class CaveScenes {
 
     static void tickBody(Minecraft mc, int t) {
         if (t == 10 && BeltClient.beltOf(mc.player).isEmpty()) KeyMapping.click(Keys.TOGGLE.getDefaultKey());
+        if (mc.gui.screen() != null) mc.gui.setScreen(null);
+        if (t == 20) mc.player.getInventory().setSelectedSlot(8);
         if (t == 60) {
             float partial = io.github.profetgit.travelerslantern.Compat.partialTick(mc);
             float self = (mc.getEntityRenderDispatcher().getPackedLightCoords(mc.player, partial) & 0xFFFF) / 16F;

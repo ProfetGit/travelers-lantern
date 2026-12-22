@@ -72,6 +72,8 @@ public abstract class LevelRendererMixin {
     @Inject(method = "renderLevel", at = @At("HEAD"))
     private void travelerslantern$start(DeltaTracker delta, boolean b, Camera camera, GameRenderer gr, LightTexture lt, Matrix4f m1, Matrix4f m2, CallbackInfo ci) {
         BeltClient.setWorldPass(true);
+        var look = camera.getLookVector();
+        io.github.profetgit.travelerslantern.client.TerrainLight.frame(camera.getPosition().x, camera.getPosition().y, camera.getPosition().z, look.x, look.y, look.z);
     }
 
     @Inject(method = "renderLevel", at = @At("TAIL"))
@@ -99,6 +101,8 @@ public abstract class LevelRendererMixin {
     @Inject(method = "renderLevel", at = @At("HEAD"))
     private void travelerslantern$start(PoseStack ps, float partial, long nanos, boolean b, Camera camera, GameRenderer gr, LightTexture lt, Matrix4f m, CallbackInfo ci) {
         BeltClient.setWorldPass(true);
+        var look = camera.getLookVector();
+        io.github.profetgit.travelerslantern.client.TerrainLight.frame(camera.getPosition().x, camera.getPosition().y, camera.getPosition().z, look.x, look.y, look.z);
     }
 
     @Inject(method = "renderLevel", at = @At("TAIL"))

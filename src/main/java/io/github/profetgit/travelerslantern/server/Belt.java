@@ -192,7 +192,11 @@ public final class Belt {
         boolean on = !a.worn(p).isEmpty();
         // nothing on the first look at a player object or dimension: logging in, respawning and travelling are silent
         Worn last = WORN.put(p.getUUID(), new Worn(p, p.level(), on));
-        if (last != null && last.player() == p && last.level() == p.level() && last.on() != on && !p.isSpectator()) sound(p, on);
+        if (last != null && last.player() == p && last.level() == p.level() && last.on() != on && !p.isSpectator()) {
+            // however it left the slot (the Curios screen too), that is taking it off
+            if (!on) FreeLantern.tookOff(p);
+            sound(p, on);
+        }
     }
 
     /** The lantern to hang: the main hand, the off hand, then the first one in the inventory. */
@@ -269,9 +273,10 @@ public final class Belt {
         boolean offer = !server.getPlayerList().getPlayers().isEmpty() && FreeLantern.takeOffer() && free;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (offer) FreeLantern.forgetTakeOff(p);
+            // first, so that a lantern just taken out of the accessory slot isn't replaced by a free one
+            if (a != null) accessoryTick(p, a);
             FreeLantern.tick(p);
             Unlit.mark(p, FreeLantern.tags(p).contains(Unlit.TAG));
-            if (a != null) accessoryTick(p, a);
             Integer wait = JOINED.get(p.getUUID());
             if (wait != null && wait >= 0 && p.isAlive()) {
                 JOINED.put(p.getUUID(), wait - 1);

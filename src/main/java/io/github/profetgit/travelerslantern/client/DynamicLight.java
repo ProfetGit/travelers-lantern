@@ -26,9 +26,9 @@ import net.minecraft.world.phys.Vec3;
  * blocks, 3.0 at 20 updates a second and 2.1 at 60, which costs up to three times the rebuilds), and a lantern far from
  * the camera waits for a bigger move. Light passes through walls, as in other dynamic light mods; Sodium's per-vertex light skips
  * faces turned away from the lantern.
- * Shader mode (26.3 Fabric with Sodium, no shader pack; see LanternShader): the terrain shader draws the same light per
- * pixel, so the sources move every frame and no section is rebuilt or meshed with lantern light. Entities, particles and
- * block entities still ask this class.
+ * Shader mode (26.4, 1.21.1 and 1.20.1 with vanilla's renderer, Sodium or Embeddium, no shader pack; see TerrainLight.
+ * 26.3 Fabric with Sodium: LanternShader): the terrain shader draws the same light, so the sources move every frame and no
+ * section is rebuilt or meshed with lantern light. Entities, particles and block entities still ask this class.
  * Adaptive light (config softInDaylight, off by default): the world's own light at the lantern (sky light minus the time of day and the
  * weather, or block light from torches) sets how strong it is. Around light 12 and up (daylight, a lit room) it gives
  * DIM of its level over DIM_REACH of its radius; below about 4 (night, caves) full level over DARK_REACH. It eases
@@ -117,6 +117,11 @@ public final class DynamicLight {
         if (NO_BLOCK_HOOK || silentHooks || shaderMode && (stealing || !RenderSystem.isOnRenderThread())) return false;
         if (!meshCalled) meshCalled = true;
         return true;
+    }
+
+    /** The same for vanilla's chunk meshes, some of which the render thread builds itself. */
+    public static boolean sectionHook() {
+        return !shaderMode && meshHook();
     }
 
     /** Test hook: the safety net has switched this client to light blocks. */

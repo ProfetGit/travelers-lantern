@@ -1,6 +1,6 @@
 package io.github.profetgit.travelerslantern.client;
 
-//? if >=26.3 && fabric {
+//? if >=26.3 <26.4 && fabric {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * gets a uniform block with up to MAX lanterns, positions relative to the camera, and does what DynamicLight.atFace does,
  * with the face's normal taken from the screen-space derivatives of the position. Shader mode starts only once every
  * hook has run: the terrain draw asked for its pipeline through us, the patched shader compiled, and the block is written
- * from the level render. Anything missing, or a shader pack in use, leaves the chunk meshes to light themselves.
+ * from the level render. 26.3 only: 26.4, 1.21.1 and 1.20.1 have TerrainLight, which costs less. Anything missing, or a shader pack in use, leaves the chunk meshes to light themselves.
  */
 public final class LanternShader {
     private static final boolean OFF = Boolean.getBoolean("travelers_lantern.test.noShaderLight") || DynamicLight.NO_BLOCK_HOOK;
@@ -103,20 +103,6 @@ public final class LanternShader {
         }
     }
 
-    //? if >=26.4 {
-    /*public static CompiledRenderPipeline.Pending compile(RenderPipeline pipeline, ShaderSource source,
-                                                         Function<ShaderSource, CompiledRenderPipeline.Pending> original) {
-        if (!wanted(pipeline)) return original.apply(source);
-        Patching patching = new Patching(source);
-        CompiledRenderPipeline made = finish(original.apply(patching));
-        if (made != null && !patching.missed) {
-            patched = true;
-            return () -> made;
-        }
-        giveUp(pipeline);
-        return made != null ? () -> made : original.apply(source);
-    }
-    *///?} else {
     public static CompletableFuture<CompiledRenderPipeline.Pending> compile(GpuDevice device, RenderPipeline pipeline, ShaderSource source,
                                                                            Executor executor, Operation<CompletableFuture<CompiledRenderPipeline.Pending>> original) {
         if (!wanted(pipeline)) return original.call(device, pipeline, source, executor);
@@ -132,7 +118,6 @@ public final class LanternShader {
             return made != null ? made : original.call(device, pipeline, source, executor).join().finishCompile();
         });
     }
-    //?}
 
     private static boolean wanted(RenderPipeline pipeline) {
         return binding && !OFF && !failed && TERRAIN.equals(pipeline.getShaders().get(ShaderType.FRAGMENT)) && declared(pipeline);

@@ -73,7 +73,7 @@ final class MpDirector {
             send(mc, "tp @s 0.5 -60 0.5 -90 0");
         }
         if (t == 10) {
-            if (CURIOS) check(mc, "accessory", BeltClient.keyIdle(mc.player), "the lantern goes in the Curios belt slot, key idle");
+            if (CURIOS) check(mc, "accessory", io.github.profetgit.travelerslantern.BeltAccessory.active(mc.player), "the lantern goes in the Curios belt slot");
             if (!FREE) toggle(mc);
         }
         if (t == 40) {

@@ -1,6 +1,6 @@
 package io.github.profetgit.travelerslantern.mixin.client.shader;
 
-//? if >=26.3 && fabric {
+//? if >=26.3 <26.4 && fabric {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -16,21 +16,12 @@ import org.spongepowered.asm.mixin.injection.At;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.DefaultChunkRenderer", remap = false)
 public abstract class SodiumTerrainBindMixin {
-    //? if >=26.4 {
-    /*@WrapOperation(method = "render", require = 0, remap = false, at = @At(value = "INVOKE",
-        target = "Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout$Subpass;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;"))
-    private CompiledRenderPipeline travelerslantern$bind(RenderPipeline pipeline, com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass subpass,
-                                                         Operation<CompiledRenderPipeline> original, @Local(argsOnly = true) RenderPass pass) {
-        return LanternShader.terrain(pass, () -> original.call(pipeline, subpass));
-    }
-    *///?} else {
     @WrapOperation(method = "render", require = 0, remap = false, at = @At(value = "INVOKE",
         target = "Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;"))
     private CompiledRenderPipeline travelerslantern$bind(RenderPipeline pipeline, Operation<CompiledRenderPipeline> original,
                                                          @Local(argsOnly = true) RenderPass pass) {
         return LanternShader.terrain(pass, () -> original.call(pipeline));
     }
-    //?}
 }
 //?} else {
 /*import org.spongepowered.asm.mixin.Mixin;

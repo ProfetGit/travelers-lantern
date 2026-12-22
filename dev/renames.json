@@ -304,5 +304,6 @@
     "when": ">=26.4"
   },
   {"regex": "com\\.mojang\\.brigadier\\.arguments\\.BoolArgumentType", "to": "net.minecraft.commands.arguments.BooleanArgument", "when": ">=26.4"},
-  {"regex": "\\bBoolArgumentType\\b", "to": "BooleanArgument", "when": ">=26.4"}
+  {"regex": "\\bBoolArgumentType\\b", "to": "BooleanArgument", "when": ">=26.4"},
+  {"from": "renderSectionLayer", "to": "renderChunkLayer", "when": "<1.21", "files": "^TerrainLayerMixin\\.java$"}
 ]

@@ -221,9 +221,20 @@
         "fabric-api-*.jar"
       ]
     },
+    "anypack": {
+      "profile": "Fabric 26.3",
+      "shaders": true
+    },
     "curios": {
       "jars": [
         "dev/demo/.work/curios/curios-*+{mc}.jar"
+      ]
+    },
+    "elytraslot": {
+      "jars": [
+        "dev/demo/.work/curios/curios-*+{mc}.jar",
+        "dev/demo/.work/caelus/caelus-*+{mc}.jar",
+        "dev/demo/.work/elytraslot/elytraslot-*+{mc}.jar"
       ]
     },
     "acc": {
@@ -282,6 +293,11 @@
     "sodium": {
       "jars": [
         "dev/demo/.work/renderers/sodium-fabric-*+mc{mc}.jar"
+      ]
+    },
+    "sodium06": {
+      "jars": [
+        "dev/demo/.work/sodium06/sodium-fabric-0.6*+mc{mc}.jar"
       ]
     },
     "sodium_neoforge": {

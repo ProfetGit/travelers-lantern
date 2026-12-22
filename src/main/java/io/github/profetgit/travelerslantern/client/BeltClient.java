@@ -9,7 +9,6 @@ import io.github.profetgit.travelerslantern.Unlit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -73,8 +72,7 @@ public final class BeltClient {
         }
         while (Keys.TOGGLE.consumeClick()) {
             if (p == null || mc.gameMode == null) continue;
-            if (keyIdle(p)) hintSlot(p);
-            else if (serverMod) c.sendCommand(TravelersLantern.COMMAND);
+            if (serverMod) c.sendCommand(TravelersLantern.COMMAND);
             else VirtualBelt.toggle(mc, p);
         }
         // a server with the mod shows light blocks only to clients that don't draw the light themselves
@@ -86,23 +84,6 @@ public final class BeltClient {
         }
         GhostLight.tick(mc, (!serverMod || forceClientOnly) && !smooth);
         DynamicLight.tick(mc);
-    }
-
-    /**
-     * The key does nothing when the lantern is worn in an accessory slot the server fills (Curios), unless that slot is
-     * empty on a server that gives everyone a lantern: then the key takes the free one off and puts it back.
-     */
-    public static boolean keyIdle(LocalPlayer p) {
-        return serverSlot && BeltAccessory.active(p) && (!serverFree || !BeltAccessory.get().worn(p).isEmpty());
-    }
-
-    /** Says once, the first time the idle key is pressed, where the lantern goes now. */
-    private static void hintSlot(LocalPlayer p) {
-        Config c = Config.get();
-        if (c.slotHintShown) return;
-        c.slotHintShown = true;
-        Config.save();
-        p.sendOverlayMessage(Component.translatable(TravelersLantern.MOD_ID + ".slot_hint"));
     }
 
     /** The lantern on this entity's belt (what lights up). */

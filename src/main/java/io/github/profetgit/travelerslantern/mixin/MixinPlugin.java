@@ -43,6 +43,9 @@ public final class MixinPlugin implements IMixinConfigPlugin {
         // with a draw to bind it in; and a @Shadow field that is gone crashes the game, whatever the injector's require says
         if (name.equals("SodiumTerrainBindMixin")) return hasTerrainDraw();
         if (name.equals("SodiumTerrainLayoutMixin")) return hasTerrainDraw() && hasField(targetClassName, "LIGHT_GROUP");
+        if (name.equals("TerrainLayerMixin")) return !exists("net.caffeinemc.mods.sodium.client.render.chunk.DefaultChunkRenderer")
+            && !exists("me.jellysquid.mods.sodium.client.render.chunk.DefaultChunkRenderer")
+            && !exists("org.embeddedt.embeddium.impl.render.chunk.DefaultChunkRenderer");
         boolean old = name.startsWith("SodiumLegacy") || name.startsWith("Embeddium");
         if (!old && !name.startsWith("SodiumFlat") && !name.startsWith("SodiumSmooth")) return true;
         String wanted = old ? OLD : name.endsWith("MixinB") ? TWO_DIRECTIONS : THREE_DIRECTIONS;
@@ -56,6 +59,10 @@ public final class MixinPlugin implements IMixinConfigPlugin {
         return false;
     }
 
+    private static boolean exists(String name) {
+        return MixinPlugin.class.getClassLoader().getResource(name.replace('.', '/') + ".class") != null;
+    }
+
     private static boolean hasField(String target, String field) {
         try {
             return MixinService.getService().getBytecodeProvider().getClassNode(target).fields.stream().anyMatch(f -> f.name.equals(field));
@@ -65,11 +72,7 @@ public final class MixinPlugin implements IMixinConfigPlugin {
         }
     }
 
-    //? if >=26.4 {
-    /*private static final String PIPELINE_ASK = "(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout$Subpass;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;";
-    *///?} else {
     private static final String PIPELINE_ASK = "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;";
-    //?}
 
     /** The bind mixin's target: a render with one RenderPass (its @Local) that asks RenderSystem for the pipeline. */
     private static boolean hasTerrainDraw() {

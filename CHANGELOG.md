@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.32 — 2026-12-22
+
+- Fix: block-breaking particles that slip into a wall, floor or ceiling near the lantern are no longer black.
+- Less work for your processor: the graphics card now draws the lantern's light on Minecraft 26.4, 1.21.1 and 1.20.1, with Sodium, Embeddium or neither (before, only on 26.4 Fabric with Sodium). Walking with a lantern no longer makes the game rebuild the chunks around you, and the light moves every frame. With a shader pack on, the light works as before.
+- With Sodium and Embeddium, grass, flowers and leaves no longer look nearly black from the side facing away from the lantern. A wall's far side now gets some light too, as it always did without them.
+
+## 0.4.30 — 2026-12-12
+
+- Fix: with Curios installed, the B key did nothing. It now puts a lantern from your hand or inventory into the Curios belt slot and takes it off again.
+- Fix: with "No item needed" on, taking your own lantern out of the Curios slot gave you a free one on the belt at once, so it looked copied. It now stays off until you hang one again.
+
 ## 0.4.29 — 2026-12-11
 
 - Fix: with some other mods installed, the lantern lit the world but left your character (third person) and your hand and held item (first person) dark.

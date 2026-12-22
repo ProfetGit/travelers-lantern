@@ -46,9 +46,8 @@ final class CuriosScenes {
         }
         switch (t) {
             case 5 -> {
-                Config.get().slotHintShown = false;
                 Director.onServer(mc, "slot", sp -> a.has(sp), sp -> "server: belt slot " + a.has(sp) + ", client: " + a.has(mc.player));
-                Director.check("slot_client", a.has(mc.player) && BeltClient.keyIdle(mc.player), "client belt slot " + a.has(mc.player));
+                Director.check("slot_client", a.has(mc.player), "client belt slot " + a.has(mc.player));
                 sounds = Belt.sounds;
             }
             case 8 -> Director.cmd(mc, "execute as " + p + " run travelerslantern");
@@ -57,9 +56,10 @@ final class CuriosScenes {
                 Director.check("hang_sound", Belt.sounds == sounds + 1, (Belt.sounds - sounds) + " sounds");
             }
             case 22 -> KeyMapping.click(Keys.TOGGLE.getDefaultKey());
+            case 30 -> expect(mc, a, "key_takes_off", 2, "", false);
+            case 31 -> KeyMapping.click(Keys.TOGGLE.getDefaultKey());
             case 40 -> {
-                expect(mc, a, "key_idle", 2, "lantern", true);
-                Director.check("hint", Config.get().slotHintShown, "the one-time hint was shown: " + Config.get().slotHintShown);
+                expect(mc, a, "key_hangs", 2, "lantern", true);
                 drawn = BeltLayer.drawnLocal;
             }
             case 70 -> {

@@ -27,11 +27,16 @@ final class ShaderLookScene {
     private static final int FIRST = 70, EACH = 30, OFF = FIRST + VIEWS.length * EACH, WALK = OFF + 60;
     private static final boolean OLD = Boolean.getBoolean("travelers_lantern.test.noShaderLight")
         || Boolean.getBoolean("travelers_lantern.test.noBlockHook");
-    //? if >=26.3 && fabric {
+    //? if >=26.4 || (>=26.3 && fabric) || <1.21.2 {
     private static final boolean SUPPORTED = true;
     //?} else {
     /*private static final boolean SUPPORTED = false;
     *///?}
+    //? if >=26.4 || <1.21.2 {
+    /*private static final boolean ANY_RENDERER = true;
+    *///?} else {
+    private static final boolean ANY_RENDERER = false;
+    //?}
     private static int view;
     private static long walkSections, walkDraws;
 
@@ -79,7 +84,7 @@ final class ShaderLookScene {
         if (t == WALK + 40) {
             long sections = DynamicLight.rebuilt - walkSections, draws = DynamicLight.shaderDraws - walkDraws;
             boolean expected = SUPPORTED && !OLD && !Director.shadersOn() && DynamicLight.enabled()
-                && Director.present("net.caffeinemc.mods.sodium.client.render.chunk.DefaultChunkRenderer");
+                && (ANY_RENDERER || Director.present("net.caffeinemc.mods.sodium.client.render.chunk.DefaultChunkRenderer"));
             boolean on = DynamicLight.shaderMode();
             Director.check("mode", on == expected && (on ? draws > 0 && sections == 0 : sections > 0), String.format(Locale.ROOT,
                 "terrain shader light %b (expected %b), while walking: %d terrain draws with a lantern, %d sections rebuilt", on, expected, draws, sections));
