@@ -11,7 +11,8 @@
     "common.PlayerBeltMixin",
     "common.PlayerListMixin",
     "common.ServerEntityMixin",
-    "common.ServerPlayerMixin"
+    "common.ServerPlayerMixin",
+    "common.SupportBlocksMixin"
   ],
   "client": [
     "client.AvatarRenderStateMixin",

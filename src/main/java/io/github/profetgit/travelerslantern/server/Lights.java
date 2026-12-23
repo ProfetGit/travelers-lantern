@@ -115,6 +115,13 @@ public final class Lights {
         }
     }
 
+    /** Shows this player their light blocks again, after the game sent real blocks over them (SupportBlocksMixin). */
+    public static void resend(ServerPlayer viewer) {
+        Sent sent = SENT.get(viewer.getUUID());
+        if (sent == null || sent.dim != viewer.level().dimension()) return;
+        sent.blocks.forEach((pos, fake) -> viewer.connection.send(new ClientboundBlockUpdatePacket(BlockPos.of(pos), fake)));
+    }
+
     private static boolean tracks(ServerPlayer viewer, BlockPos pos) {
         //? if >=1.20.2 {
         return viewer.getChunkTrackingView().contains(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));

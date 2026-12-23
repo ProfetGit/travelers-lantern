@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.34 — 2026-12-23
+
+- Fix: with Create, cogs and shafts follow the lantern's light. Before, they could stay lit after you walked away, or stay dark while you stood next to them.
+- Minecraft 26.3 is updated again, on Fabric, NeoForge and Forge. It gets every fix since 0.4.22: smooth light that comes back by itself after a hitch, a lit character and hand next to other light mods, no more black block-breaking particles near the lantern, and a B key that works with Curios.
+- Fix, Minecraft 26.3: with "Smooth light" off, or without the mod on a server that has it, the lantern's light could go out for a moment when you landed from a jump or stepped off a ladder.
+
 ## 0.4.33 — 2026-12-22
 
 - Now for Minecraft 26.4.1 on Fabric, NeoForge and Forge. Nothing else changed since 0.4.32.

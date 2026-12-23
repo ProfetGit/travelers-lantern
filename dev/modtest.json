@@ -81,7 +81,11 @@
       "src/main/java/**/client/GhostLight.java": ["calmcell"],
       "src/main/java/**/server/Lights.java": ["climb", "hang", "light", "calmcell"],
       "src/main/java/**/client/Swing.java": ["hang", "idle", "walk", "sprint", "jump", "turn", "fp", "sneak", "dodge", "stop", "extra", "wall", "wall_light", "crawl", "look"],
-      "src/main/java/**/demo/Director.java": ["mine", "climb", "look"]
+      "src/main/java/**/demo/Director.java": ["mine", "climb", "look"],
+      "src/main/java/**/compat/Flywheel.java": ["create"],
+      "src/main/java/**/demo/CreateScene.java": ["create"],
+      "src/main/java/**/mixin/common/SupportBlocksMixin.java": ["climb", "calmcell"],
+      "src/main/resources/travelers_lantern.mixins.json": []
     }
   },
   "scenes": [
@@ -272,6 +276,11 @@
     "colorful": {
       "jars": [
         "dev/demo/.work/colorful/colorful_lighting-{mc}-*.jar"
+      ]
+    },
+    "create": {
+      "jars": [
+        "dev/demo/.work/create/create-{mc}-*.jar"
       ]
     },
     "embeddium": {
@@ -621,6 +630,24 @@
           "smoke": "hang,emptymodel",
           "addons": [
             "emptylantern"
+          ]
+        },
+        {
+          "mc": "1.21.1",
+          "loader": "neoforge",
+          "scenes": "create",
+          "smoke": "create",
+          "addons": [
+            "create"
+          ]
+        },
+        {
+          "mc": "1.20.1",
+          "loader": "forge",
+          "scenes": "create",
+          "smoke": "create",
+          "addons": [
+            "create"
           ]
         }
       ]

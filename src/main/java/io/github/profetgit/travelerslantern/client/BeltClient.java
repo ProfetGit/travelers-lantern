@@ -84,6 +84,7 @@ public final class BeltClient {
         }
         GhostLight.tick(mc, (!serverMod || forceClientOnly) && !smooth);
         DynamicLight.tick(mc);
+        DynamicLight.tellFlywheel(mc);
     }
 
     /** The lantern on this entity's belt (what lights up). */

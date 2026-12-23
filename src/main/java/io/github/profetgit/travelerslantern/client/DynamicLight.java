@@ -3,6 +3,7 @@ package io.github.profetgit.travelerslantern.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.profetgit.travelerslantern.Config;
 import io.github.profetgit.travelerslantern.Lanterns;
+import io.github.profetgit.travelerslantern.compat.Flywheel;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -63,6 +64,13 @@ public final class DynamicLight {
     private static final LongOpenHashSet DIRTY = new LongOpenHashSet();
     private static ClientLevel level;
     private static volatile boolean on;
+    /** A light that has come to rest this far from where Flywheel last heard of it is told once more. */
+    static final double SETTLED = 0.01;
+    /** Per lantern: the light Flywheel was last told about, and the light at the last tick. */
+    private static final Int2ObjectOpenHashMap<Lit> TOLD = new Int2ObjectOpenHashMap<>();
+    private static final Int2ObjectOpenHashMap<Lit> LAST_TICK = new Int2ObjectOpenHashMap<>();
+    private static final LongOpenHashSet CHANGED = new LongOpenHashSet();
+    private static ClientLevel toldLevel;
     /** Test hooks: sections marked for a rebuild so far, updates that rebuilt anything, most other players' lanterns lit at once. */
     public static long rebuilt, busyTicks;
     public static int mostOthers;
@@ -166,6 +174,39 @@ public final class DynamicLight {
     /** Client tick: at 20 updates a second (the light's rate setting), follow the lanterns. */
     public static void tick(Minecraft mc) {
         if (!shaderMode && Config.get().lightUpdatesPerSecond <= 20) update(mc);
+    }
+
+    /** Client tick, after tick(): lets Flywheel (Create) redo the light it keeps wherever a lantern's light changed. */
+    public static void tellFlywheel(Minecraft mc) {
+        if (!Flywheel.present()) return;
+        if (mc.level != toldLevel) {
+            toldLevel = mc.level;
+            TOLD.clear();
+            LAST_TICK.clear();
+        }
+        if (mc.level == null || mc.level != level) return;
+        for (var e : LIT.int2ObjectEntrySet()) {
+            Lit now = e.getValue(), told = TOLD.get(e.getIntKey()), last = LAST_TICK.put(e.getIntKey(), now);
+            if (told != null && Math.abs(told.level() - now.level()) <= LEVEL_STEP) {
+                double moved = sq(told.x() - now.x(), told.y() - now.y(), told.z() - now.z());
+                boolean resting = last != null && sq(last.x() - now.x(), last.y() - now.y(), last.z() - now.z()) < SETTLED * SETTLED;
+                if (moved <= MOVE * MOVE && !(resting && moved > SETTLED * SETTLED)) continue;
+            }
+            if (told != null) sections(told.x(), told.y(), told.z(), told.radius(), CHANGED);
+            sections(now.x(), now.y(), now.z(), now.radius(), CHANGED);
+            TOLD.put(e.getIntKey(), now);
+        }
+        for (var i = TOLD.int2ObjectEntrySet().iterator(); i.hasNext(); ) {
+            var e = i.next();
+            if (LIT.containsKey(e.getIntKey())) continue;
+            Lit told = e.getValue();
+            sections(told.x(), told.y(), told.z(), told.radius(), CHANGED);
+            LAST_TICK.remove(e.getIntKey());
+            i.remove();
+        }
+        if (CHANGED.isEmpty()) return;
+        Flywheel.lightChanged(mc.level, CHANGED);
+        CHANGED.clear();
     }
 
     /** Every frame: at a higher rate setting, follow the lanterns up to that many times a second. */

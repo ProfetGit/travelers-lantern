@@ -65,7 +65,7 @@ public final class Director {
     static final java.util.List<Float> stepLight = new java.util.ArrayList<>();
     /** Scenes played at midnight, where the lantern's light is at full strength. */
     static final java.util.Set<String> NO_FALLBACK = java.util.Set.of("light", "step", "wall_light", "climb", "body");
-    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "calmcell", "nohook", "hookstall", "colorlight", "emptymodel", "body", "unlit", "lightperf", "shaderlook", "packswitch");
+    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "calmcell", "nohook", "hookstall", "colorlight", "emptymodel", "body", "unlit", "lightperf", "shaderlook", "packswitch", "create");
     /** Flicker: per tick, the biggest change of the lantern's light at fixed ground corners around the start spot. */
     static final java.util.List<Float> flicker = new java.util.ArrayList<>();
     static float[] flickerPrev;
@@ -227,6 +227,7 @@ public final class Director {
             case "shaderlook" -> ShaderLookScene.LENGTH;
             case "packswitch" -> PackSwitchScene.LENGTH;
             case "colorlight" -> ColorScene.LENGTH;
+            case "create" -> CreateScene.LENGTH;
             case "emptymodel" -> EmptyModelScene.LENGTH;
             case "unlit" -> UnlitScene.LENGTH;
             case "look" -> LookScene.LENGTH;
@@ -284,6 +285,7 @@ public final class Director {
         if ("shaderlook".equals(s)) ShaderLookScene.start(mc);
         if ("packswitch".equals(s)) PackSwitchScene.start(mc);
         if ("colorlight".equals(s)) ColorScene.start(mc);
+        if ("create".equals(s)) CreateScene.start(mc);
         if ("emptymodel".equals(s)) EmptyModelScene.start(mc);
         if ("unlit".equals(s)) UnlitScene.start(mc);
         if ("look".equals(s)) LookScene.start();
@@ -476,6 +478,7 @@ public final class Director {
             case "shaderlook" -> ShaderLookScene.tick(mc, t);
             case "packswitch" -> PackSwitchScene.tick(mc, t);
             case "colorlight" -> ColorScene.tick(mc, t);
+            case "create" -> CreateScene.tick(mc, t);
             case "emptymodel" -> EmptyModelScene.tick(mc, t);
             case "unlit" -> UnlitScene.tick(mc, t);
             case "look" -> LookScene.tick(mc, t);
@@ -840,6 +843,7 @@ public final class Director {
     public static double[] camera(Entity e, float partial) {
         if (!recording || e != Minecraft.getInstance().player || "mine".equals(SCENES[scene])) return null;
         if ("shaderlook".equals(SCENES[scene])) return ShaderLookScene.camera();
+        if ("create".equals(SCENES[scene])) return CreateScene.camera();
         if ("fixed".equals(CAM)) {
             // still, above the walk's lantern side, looking down at the ground the light slides over
             double dx = 0, dy = -3.2, dz = 6.5;
