@@ -178,9 +178,9 @@ public final class LanternShader {
         if (!text.contains(MAIN) || !text.contains(lit)) return null;
         return text.replace(MAIN, """
             #ifndef OIT_ALPHA_ONLY
-            layout(location = 4) out vec3 tl_Pos;
-            layout(location = 5) out vec4 tl_VertColor;
-            layout(location = 6) out vec2 tl_Light;
+            layout(location = 10) out vec3 tl_Pos;
+            layout(location = 11) out vec4 tl_VertColor;
+            layout(location = 12) out vec2 tl_Light;
             #endif
 
             """ + MAIN).replace(lit, lit + """
@@ -195,9 +195,9 @@ public final class LanternShader {
         if (!text.contains(MAIN) || !text.contains(lit)) return null;
         String light = String.format(Locale.ROOT, """
             #ifndef OIT_ALPHA_ONLY
-            layout(location = 4) in vec3 tl_Pos;
-            layout(location = 5) in vec4 tl_VertColor;
-            layout(location = 6) in vec2 tl_Light;
+            layout(location = 10) in vec3 tl_Pos;
+            layout(location = 11) in vec4 tl_VertColor;
+            layout(location = 12) in vec2 tl_Light;
             uniform sampler2D u_LightTex;
             layout(std140) uniform u_Lanterns {
                 ivec4 tl_Count;

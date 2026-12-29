@@ -27,15 +27,18 @@ public final class Compat {
         *///?}
     }
 
+    /** Test switch: BlockLook's copies get no lantern light, as before 0.4.37. */
+    public static final boolean NO_LOOK = Boolean.getBoolean("travelers_lantern.test.noLook");
+
     /** A full opaque cube: its light cell is dark in vanilla and stays so. */
     private static final ClassValue<Boolean> WORLD_VIEWS = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
-            return type.getName().startsWith("io.github.profetgit.snappyblocks.");
+            return type.getName().startsWith("io.github.profetgit.snappyblocks.") || !NO_LOOK && type.getName().startsWith("io.github.profetgit.blocklook.");
         }
     };
 
-    /** Another mod's view of the real world around a block it draws itself (Snappy Blocks' mined, shaking copy). */
+    /** Another mod's view of the real world around a block it draws itself (Snappy Blocks' mined, shaking copy, BlockLook's moving ones). */
     public static boolean worldView(Object level) {
         return level != null && WORLD_VIEWS.get(level.getClass());
     }

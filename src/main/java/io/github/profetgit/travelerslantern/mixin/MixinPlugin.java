@@ -46,6 +46,8 @@ public final class MixinPlugin implements IMixinConfigPlugin {
         if (name.equals("TerrainLayerMixin")) return !exists("net.caffeinemc.mods.sodium.client.render.chunk.DefaultChunkRenderer")
             && !exists("me.jellysquid.mods.sodium.client.render.chunk.DefaultChunkRenderer")
             && !exists("org.embeddedt.embeddium.impl.render.chunk.DefaultChunkRenderer");
+        if (name.equals("BlockLookMixin")) return hasField(targetClassName, "camX") && hasField(targetClassName, "camY")
+            && hasField(targetClassName, "camZ") && hasField(targetClassName, "viewToWorld");
         boolean old = name.startsWith("SodiumLegacy") || name.startsWith("Embeddium");
         if (!old && !name.startsWith("SodiumFlat") && !name.startsWith("SodiumSmooth")) return true;
         String wanted = old ? OLD : name.endsWith("MixinB") ? TWO_DIRECTIONS : THREE_DIRECTIONS;

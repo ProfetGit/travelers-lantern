@@ -65,7 +65,7 @@ public final class Director {
     static final java.util.List<Float> stepLight = new java.util.ArrayList<>();
     /** Scenes played at midnight, where the lantern's light is at full strength. */
     static final java.util.Set<String> NO_FALLBACK = java.util.Set.of("light", "step", "wall_light", "climb", "body");
-    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "calmcell", "nohook", "hookstall", "colorlight", "emptymodel", "body", "unlit", "lightperf", "shaderlook", "packswitch", "create");
+    static final java.util.Set<String> NIGHT = java.util.Set.of("light", "step", "idle", "curios", "hidden", "free", "wall_light", "mine", "climb", "look", "calmcell", "nohook", "hookstall", "colorlight", "emptymodel", "body", "unlit", "lightperf", "shaderlook", "packswitch", "create", "leftover");
     /** Flicker: per tick, the biggest change of the lantern's light at fixed ground corners around the start spot. */
     static final java.util.List<Float> flicker = new java.util.ArrayList<>();
     static float[] flickerPrev;
@@ -228,6 +228,8 @@ public final class Director {
             case "packswitch" -> PackSwitchScene.LENGTH;
             case "colorlight" -> ColorScene.LENGTH;
             case "create" -> CreateScene.LENGTH;
+            case "leftover" -> LeftoverScene.LENGTH;
+            case "crumbday" -> CrumbDayScene.LENGTH;
             case "emptymodel" -> EmptyModelScene.LENGTH;
             case "unlit" -> UnlitScene.LENGTH;
             case "look" -> LookScene.LENGTH;
@@ -286,6 +288,8 @@ public final class Director {
         if ("packswitch".equals(s)) PackSwitchScene.start(mc);
         if ("colorlight".equals(s)) ColorScene.start(mc);
         if ("create".equals(s)) CreateScene.start(mc);
+        if ("leftover".equals(s)) LeftoverScene.start(mc);
+        if ("crumbday".equals(s)) CrumbDayScene.start(mc);
         if ("emptymodel".equals(s)) EmptyModelScene.start(mc);
         if ("unlit".equals(s)) UnlitScene.start(mc);
         if ("look".equals(s)) LookScene.start();
@@ -479,6 +483,8 @@ public final class Director {
             case "packswitch" -> PackSwitchScene.tick(mc, t);
             case "colorlight" -> ColorScene.tick(mc, t);
             case "create" -> CreateScene.tick(mc, t);
+            case "leftover" -> LeftoverScene.tick(mc, t);
+            case "crumbday" -> CrumbDayScene.tick(mc, t);
             case "emptymodel" -> EmptyModelScene.tick(mc, t);
             case "unlit" -> UnlitScene.tick(mc, t);
             case "look" -> LookScene.tick(mc, t);
@@ -723,6 +729,8 @@ public final class Director {
             case "hookstall" -> HookStallScene.end(mc);
             case "lightperf" -> LightPerfScene.end(mc);
             case "shaderlook" -> ShaderLookScene.end(mc);
+            case "leftover" -> LeftoverScene.end(mc);
+            case "crumbday" -> CrumbDayScene.end(mc);
             case "colorlight" -> ColorScene.end(mc);
             case "emptymodel" -> EmptyModelScene.end(mc);
             case "unlit" -> UnlitScene.end(mc);
@@ -844,6 +852,8 @@ public final class Director {
         if (!recording || e != Minecraft.getInstance().player || "mine".equals(SCENES[scene])) return null;
         if ("shaderlook".equals(SCENES[scene])) return ShaderLookScene.camera();
         if ("create".equals(SCENES[scene])) return CreateScene.camera();
+        if ("leftover".equals(SCENES[scene])) return LeftoverScene.camera();
+        if ("crumbday".equals(SCENES[scene])) return CrumbDayScene.camera();
         if ("fixed".equals(CAM)) {
             // still, above the walk's lantern side, looking down at the ground the light slides over
             double dx = 0, dy = -3.2, dz = 6.5;
@@ -900,6 +910,7 @@ public final class Director {
         int n = frame++;
         if ("extra".equals(SCENES[scene])) ExtraDraw.onFrame(mc, sceneTick);
         if ("lightperf".equals(SCENES[scene])) LightPerfScene.onFrame();
+        if ("leftover".equals(SCENES[scene])) LeftoverScene.onFrame(mc);
         float partial = io.github.profetgit.travelerslantern.Compat.partialTick(mc);
         double[] sw = Swing.debug(mc.player.getId());
         String line = n + " " + System.nanoTime() + " " + sceneTick + " " + f(partial);

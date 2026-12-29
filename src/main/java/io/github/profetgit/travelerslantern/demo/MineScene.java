@@ -79,7 +79,7 @@ final class MineScene {
     }
 
     // the light the particle is drawn with; found by its shape, the name differs by version and loader
-    private static int light(net.minecraft.client.particle.Particle p) {
+    static int light(net.minecraft.client.particle.Particle p) {
         for (var m : net.minecraft.client.particle.Particle.class.getDeclaredMethods()) {
             if (m.getReturnType() != int.class || m.getParameterCount() != 1 || m.getParameterTypes()[0] != float.class) continue;
             try {
@@ -146,7 +146,7 @@ final class MineScene {
     }
 
     // vanilla only keeps mining while the mouse is grabbed; the headless test window never grabs it
-    private static void grab(Minecraft mc, boolean on) {
+    static void grab(Minecraft mc, boolean on) {
         if (on) mc.mouseHandler.grabMouse();
         else mc.mouseHandler.releaseMouse();
         if (mc.mouseHandler.isMouseGrabbed() == on) return;

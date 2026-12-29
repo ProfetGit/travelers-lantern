@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.37 — 2026-12-29
+
+- Fix: with Profet's Timber or Snappy Blocks, falling trees and breaking blocks no longer turn nearly black next to the lantern at night or in caves. They keep the lantern's light while they move.
+- Fix, Minecraft 26.3 on Fabric: with Sodium Extra installed, the lantern lights the ground smoothly again. Before, it dropped back to the older, heavier way of lighting.
+- Fix, NeoForge 1.21.1: in packs with many on-screen overlays from other mods, the settings screen no longer shows only a blurred game.
+
 ## 0.4.34 — 2026-12-23
 
 - Fix: with Create, cogs and shafts follow the lantern's light. Before, they could stay lit after you walked away, or stay dark while you stood next to them.

@@ -30,7 +30,9 @@
     "travelers_lantern.test.rival": "{rival}",
     "travelers_lantern.test.noFallback": "{nofallback}",
     "travelers_lantern.demo.perf": "{perf}",
-    "travelers_lantern.test.noShaderLight": "{noshader}"
+    "travelers_lantern.test.noShaderLight": "{noshader}",
+    "travelers_lantern.demo.blocking": "{blocking}",
+    "travelers_lantern.test.noLook": "{nolook}"
   },
   "defaults": {
     "frames": "false",
@@ -59,7 +61,9 @@
     "rival": "",
     "nofallback": "",
     "perf": "",
-    "noshader": ""
+    "noshader": "",
+    "blocking": "",
+    "nolook": ""
   },
   "world": "dev/demo/.work/world-{mc}",
   "world_fallback": "dev/demo/.work/world-26.3",
@@ -72,6 +76,16 @@
   "select": {
     "scenes": {
       "src/main/java/**/mixin/client/LightCoordsUtilMixin.java": ["hang", "light", "step", "blocklight", "wall_light", "mine", "colours"],
+      "src/main/java/**/mixin/client/compat/BlockLookMixin.java": [
+        "hang",
+        "light"
+      ],
+      "src/main/java/**/mixin/MixinPlugin.java": [
+        "hang",
+        "light",
+        "step",
+        "wall_light"
+      ],
       "src/main/java/**/mixin/client/compat/IndigoLightMixin.java": ["hang", "light", "step", "blocklight", "wall_light", "mine", "colours"],
       "src/main/java/**/Compat.java": ["hang", "light", "step", "blocklight", "wall_light", "mine", "colours"],
       "src/main/java/**/demo/MineScene.java": ["mine"],
@@ -293,6 +307,27 @@
         "../SnappyBlocks/versions/26.3-fabric/build/libs/snappy_blocks-0.0.86+26.3-fabric.jar"
       ]
     },
+    "snappy_now": {
+      "jars": [
+        "dev/demo/.work/snappy/snappy_blocks-*+{mc}.jar"
+      ]
+    },
+    "timber_now": {
+      "jars": [
+        "dev/demo/.work/timber/vanilla_timber-*+{mc}.jar",
+        "dev/demo/.work/timber/fabric-api-*+{mc}.jar"
+      ]
+    },
+    "timber_neoforge": {
+      "jars": [
+        "dev/demo/.work/timber/neoforge_timber+{mc}.jar"
+      ]
+    },
+    "timber_forge": {
+      "jars": [
+        "dev/demo/.work/timber/forge_timber+{mc}.jar"
+      ]
+    },
     "snappy_forge": {
       "jars": [
         "../SnappyBlocks/forge-1.20.1/build/libs/snappy_blocks-0.0.88+1.20.1-forge.jar",
@@ -307,6 +342,12 @@
     "sodium06": {
       "jars": [
         "dev/demo/.work/sodium06/sodium-fabric-0.6*+mc{mc}.jar"
+      ]
+    },
+    "sodiumextra": {
+      "jars": [
+        "dev/demo/.work/sodiumextra/sodium-fabric-*+mc{mc}.jar",
+        "dev/demo/.work/sodiumextra/sodium-extra-fabric-*+mc{mc}.jar"
       ]
     },
     "sodium_neoforge": {

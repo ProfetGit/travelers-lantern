@@ -34,6 +34,7 @@
     "client.MinecraftMixin",
     "client.OptionsMixin",
     "client.ParticleMixin",
+    "client.compat.BlockLookMixin",
     "client.compat.EmbeddiumLightPipelineMixin",
     "client.compat.IndigoLightMixin",
     "client.compat.IrisHeldItemMixin",
